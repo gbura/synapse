@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KnowledgeGraph } from '../../types/knowledge';
+import type { KnowledgeCategory, KnowledgeGraph } from '../../types/knowledge';
 
 const INITIAL_RADIUS = 32;
 
@@ -14,8 +14,14 @@ const MAX_SPEED = 20;
 const FIXED_TIME_STEP = 1 / 60;
 const MAX_SUBSTEPS = 5;
 
+const CATEGORY_ATTRACTION_STRENGTH = 2.5;
+
+const INTRA_CATEGORY_SPRING_LENGTH = 10;
+const INTER_CATEGORY_SPRING_LENGTH = 26;
+
 interface LayoutNode {
     id: string;
+    category: KnowledgeCategory;
     position: THREE.Vector3;
     velocity: THREE.Vector3;
     force: THREE.Vector3;
@@ -27,11 +33,18 @@ interface LayoutEdge {
     weight: number;
 }
 
+interface LayoutCluster {
+    nodes: LayoutNode[];
+    centroid: THREE.Vector3;
+}
+
 export class ForceDirectedLayout {
     private nodes: LayoutNode[] = [];
     private edges: LayoutEdge[] = [];
 
     private nodeMap = new Map<LayoutNode['id'], LayoutNode>();
+
+    private clusters = new Map<KnowledgeCategory, LayoutCluster>();
 
     private direction = new THREE.Vector3();
 
@@ -43,19 +56,31 @@ export class ForceDirectedLayout {
 
             const layoutNode: LayoutNode = {
                 id: node.id,
-
+                category: node.category,
                 position: new THREE.Vector3(
                     Math.cos(angle) * INITIAL_RADIUS,
                     Math.sin(angle * 2) * 10,
                     Math.sin(angle) * INITIAL_RADIUS,
                 ),
-
                 velocity: new THREE.Vector3(),
                 force: new THREE.Vector3(),
             };
 
             this.nodes.push(layoutNode);
             this.nodeMap.set(node.id, layoutNode);
+
+            let cluster = this.clusters.get(node.category);
+
+            if (!cluster) {
+                cluster = {
+                    nodes: [],
+                    centroid: new THREE.Vector3(),
+                };
+
+                this.clusters.set(node.category, cluster);
+            }
+
+            cluster.nodes.push(layoutNode);
         });
 
         for (const edge of graph.edges) {
@@ -116,7 +141,11 @@ export class ForceDirectedLayout {
                 continue;
             }
 
-            const displacement = distance - SPRING_LENGTH;
+            const sameCategory = edge.source.category === edge.target.category;
+
+            const springLength = sameCategory ? INTRA_CATEGORY_SPRING_LENGTH : INTER_CATEGORY_SPRING_LENGTH;
+
+            const displacement = distance - springLength;
 
             const strength = displacement * ATTRACTION_STRENGTH * edge.weight;
 
@@ -131,6 +160,30 @@ export class ForceDirectedLayout {
     private applyCentering() {
         for (const node of this.nodes) {
             node.force.addScaledVector(node.position, -CENTERING_STRENGTH);
+        }
+    }
+
+    private applyCategoryAttraction() {
+        for (const cluster of this.clusters.values()) {
+            if (cluster.nodes.length < 2) {
+                continue;
+            }
+
+            // Calculate the cluster centroid
+            cluster.centroid.set(0, 0, 0);
+
+            for (const node of cluster.nodes) {
+                cluster.centroid.add(node.position);
+            }
+
+            cluster.centroid.divideScalar(cluster.nodes.length);
+
+            // Attract nodes towards the centroid
+            for (const node of cluster.nodes) {
+                this.direction.subVectors(cluster.centroid, node.position);
+
+                node.force.addScaledVector(this.direction, CATEGORY_ATTRACTION_STRENGTH);
+            }
         }
     }
 
@@ -154,6 +207,7 @@ export class ForceDirectedLayout {
         this.applyRepulsion();
         this.applyAttraction();
         this.applyCentering();
+        this.applyCategoryAttraction();
 
         this.integrate(delta);
     }
@@ -177,6 +231,8 @@ export class ForceDirectedLayout {
         this.edges.length = 0;
 
         this.nodeMap.clear();
+        this.clusters.clear();
+
         this.accumulator = 0;
     }
 }
