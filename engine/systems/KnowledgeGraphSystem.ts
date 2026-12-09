@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { KnowledgeCategory, KnowledgeGraph, KnowledgeEdge } from '../../types/knowledge';
 import { ForceDirectedLayout } from '../layouts/ForceDirectedLayout';
+import { knowledgeNodeVertexShader } from '../shaders/knowledgeNode/vertex';
+import { knowledgeNodeFragmentShader } from '../shaders/knowledgeNode/fragment';
 
 const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
     mathematics: '#38bdf8',
@@ -19,8 +21,8 @@ export class KnowledgeGraphSystem {
 
     private dummy = new THREE.Object3D();
 
-    private nodeGeometry: THREE.SphereGeometry;
-    private nodeMaterial: THREE.MeshBasicMaterial;
+    private nodeGeometry: THREE.PlaneGeometry;
+    private nodeMaterial: THREE.ShaderMaterial;
     private nodeMesh: THREE.InstancedMesh;
 
     private edgeGeometry: THREE.BufferGeometry;
@@ -34,13 +36,25 @@ export class KnowledgeGraphSystem {
         this.layout = new ForceDirectedLayout(graph);
 
         // Nodes
-        this.nodeGeometry = new THREE.SphereGeometry(1, 16, 16);
+        this.nodeGeometry = new THREE.PlaneGeometry(6, 6);
+        this.nodeMaterial = new THREE.ShaderMaterial({
+            vertexShader: knowledgeNodeVertexShader,
+            fragmentShader: knowledgeNodeFragmentShader,
 
-        this.nodeMaterial = new THREE.MeshBasicMaterial({
-            color: '#ffffff',
+            uniforms: {
+                uCoreRadius: { value: 0.18 },
+                uGlowFalloff: { value: 3.0 },
+                uGlowIntensity: { value: 0.85 },
+            },
+
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
         });
 
         this.nodeMesh = new THREE.InstancedMesh(this.nodeGeometry, this.nodeMaterial, this.graph.nodes.length);
+
+        this.nodeMesh.frustumCulled = false;
 
         this.nodeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
@@ -104,8 +118,6 @@ export class KnowledgeGraphSystem {
         });
 
         this.nodeMesh.instanceMatrix.needsUpdate = true;
-
-        this.nodeMesh.computeBoundingSphere();
     }
 
     private updateEdges() {
