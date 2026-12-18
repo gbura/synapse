@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KnowledgeGraph, KnowledgeEdge } from '../../types/knowledge';
+import type { KnowledgeGraph, KnowledgeEdge, KnowledgeNode } from '../../types/knowledge';
 import { ForceDirectedLayout } from '../layouts/ForceDirectedLayout';
 import { knowledgeNodeVertexShader } from '../shaders/knowledgeNode/vertex';
 import { knowledgeNodeFragmentShader } from '../shaders/knowledgeNode/fragment';
@@ -13,6 +13,7 @@ export class KnowledgeGraphSystem {
     private layout: ForceDirectedLayout;
 
     private dummy = new THREE.Object3D();
+    private pickingMatrix = new THREE.Matrix4();
 
     private nodeGeometry: THREE.PlaneGeometry;
     private nodeMaterial: THREE.ShaderMaterial;
@@ -226,6 +227,38 @@ export class KnowledgeGraphSystem {
         this.edgePositionAttribute.needsUpdate = true;
 
         this.edgeGeometry.computeBoundingSphere();
+    }
+
+    getNodes(): readonly KnowledgeNode[] {
+        return this.graph.nodes;
+    }
+
+    updateWorldMatrices(): void {
+        this.nodeMesh.updateWorldMatrix(true, false);
+    }
+
+    getNodeWorldPosition(index: number, target: THREE.Vector3): boolean {
+        const node = this.graph.nodes[index];
+
+        if (!node || !this.layout.getPosition(node.id)) {
+            return false;
+        }
+
+        this.nodeMesh.getMatrixAt(index, this.pickingMatrix);
+
+        target.setFromMatrixPosition(this.pickingMatrix);
+
+        target.applyMatrix4(this.nodeMesh.matrixWorld);
+
+        return true;
+    }
+
+    getNodePickingRadius(index: number): number {
+        this.nodeMesh.getMatrixAt(index, this.pickingMatrix);
+
+        const scale = this.pickingMatrix.getMaxScaleOnAxis();
+
+        return VISUAL_CONFIG.knowledge.nodes.planeSize * 0.5 * scale * VISUAL_CONFIG.interaction.pickingRadiusFactor;
     }
 
     update(delta: number) {

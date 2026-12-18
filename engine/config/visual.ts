@@ -56,6 +56,10 @@ export const VISUAL_CONFIG = {
         },
     },
 
+    interaction: {
+        pickingRadiusFactor: 0.55,
+    },
+
     neural: {
         lineColor: '#36c8cb',
         lineOpacity: 0.24,

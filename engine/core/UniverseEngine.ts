@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { VISUAL_CONFIG } from '../config/visual';
+import { NodePicking } from '../systems/interaction/NodePicking';
 
 export class UniverseEngine {
     private scene: THREE.Scene;
@@ -21,6 +22,7 @@ export class UniverseEngine {
     private particleSystem: ParticleSystem;
     private neuralStructureSystem: NeuralStructureSystem;
     private knowledgeGraphSystem: KnowledgeGraphSystem;
+    private nodePicking: NodePicking;
 
     private composer: EffectComposer;
     private renderPass: RenderPass;
@@ -94,6 +96,8 @@ export class UniverseEngine {
 
         this.knowledgeGraphSystem = new KnowledgeGraphSystem(knowledgeGraph);
         this.scene.add(this.knowledgeGraphSystem.group);
+
+        this.nodePicking = new NodePicking(this.renderer.domElement, this.camera, this.knowledgeGraphSystem);
     }
 
     start() {
@@ -113,6 +117,8 @@ export class UniverseEngine {
             this.knowledgeGraphSystem.update(delta);
 
             this.controls.update();
+
+            this.nodePicking.update();
 
             this.composer.render(delta);
         };
@@ -140,6 +146,8 @@ export class UniverseEngine {
             cancelAnimationFrame(this.animationFrameId);
             this.animationFrameId = null;
         }
+
+        this.nodePicking.dispose();
 
         this.controls.dispose();
         this.timer.dispose();
