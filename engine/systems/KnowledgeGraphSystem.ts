@@ -30,6 +30,7 @@ export class KnowledgeGraphSystem {
     private elapsedTime = 0;
 
     private hoveredNodeId: string | null = null;
+    private selectedNodeId: string | null = null;
 
     private hoverValues: Float32Array;
     private hoverAttribute: THREE.InstancedBufferAttribute;
@@ -373,6 +374,14 @@ export class KnowledgeGraphSystem {
 
     setHoveredNode(nodeId: string | null): void {
         this.hoveredNodeId = nodeId;
+    }
+
+    setSelectedNode(nodeId: string | null): void {
+        if (this.selectedNodeId === nodeId) {
+            return;
+        }
+
+        this.selectedNodeId = nodeId;
     }
 
     updateWorldMatrices(): void {

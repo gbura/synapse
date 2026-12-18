@@ -87,6 +87,24 @@ export const VISUAL_CONFIG = {
             pulseSpeed: 0.5,
             pulseIntensity: 0.25,
         },
+
+        selection: {
+            scale: 1.45,
+            transitionSpeed: 6.0,
+
+            emissionIntensity: 1.8,
+            glowIntensity: 1.4,
+
+            pulseSpeed: 2.0,
+            pulseIntensity: 0.12,
+
+            ring: {
+                radius: 0.92,
+                thickness: 0.008,
+                rotationSpeed: 0.35,
+                intensity: 1.2,
+            },
+        },
     },
 
     neural: {
