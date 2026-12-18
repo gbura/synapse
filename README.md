@@ -29,7 +29,7 @@ The current graph uses predefined knowledge data. Search and integration with ex
 
 ## Current preview
 
-<img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.4 — glowing knowledge nodes, animated connections, spiral particle galaxy, and neural structures" width="100%">
+<img src="./public/preview/synapse-preview.png?v=0.5.0" alt="SYNAPSE v0.5 — Interactive Knowledge Graph" width="100%">
 
 ## What works today — v0.5.5
 
