@@ -3,6 +3,8 @@ import type { KnowledgeCategory, KnowledgeGraph, KnowledgeEdge } from '../../typ
 import { ForceDirectedLayout } from '../layouts/ForceDirectedLayout';
 import { knowledgeNodeVertexShader } from '../shaders/knowledgeNode/vertex';
 import { knowledgeNodeFragmentShader } from '../shaders/knowledgeNode/fragment';
+import { knowledgeEdgeVertexShader } from '../shaders/knowledgeEdge/vertex';
+import { knowledgeEdgeFragmentShader } from '../shaders/knowledgeEdge/fragment';
 
 const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
     mathematics: '#38bdf8',
@@ -11,8 +13,6 @@ const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
     technology: '#fbbf24',
     philosophy: '#f472b6',
 };
-
-const EDGE_COLOR = '#8acdd8';
 
 export class KnowledgeGraphSystem {
     readonly group = new THREE.Group();
@@ -26,7 +26,7 @@ export class KnowledgeGraphSystem {
     private nodeMesh: THREE.InstancedMesh;
 
     private edgeGeometry: THREE.BufferGeometry;
-    private edgeMaterial: THREE.LineBasicMaterial;
+    private edgeMaterial: THREE.ShaderMaterial;
 
     private validEdges: KnowledgeEdge[];
 
@@ -77,18 +77,70 @@ export class KnowledgeGraphSystem {
             return source !== undefined && target !== undefined;
         });
 
+        const edgeCount = this.validEdges.length;
+
+        // Edge buffers
+        const edgeColors = new Float32Array(edgeCount * 6);
+        const edgeWeights = new Float32Array(edgeCount * 2);
+        const edgeProgress = new Float32Array(edgeCount * 2);
+
+        // Node lookup
+        const nodesById = new Map(this.graph.nodes.map((node) => [node.id, node]));
+
+        // Fill static edge attributes
+        this.validEdges.forEach((edge, index) => {
+            const source = nodesById.get(edge.source);
+            const target = nodesById.get(edge.target);
+
+            if (!source || !target) {
+                throw new Error(`Invalid knowledge edge: ${edge.source} -> ${edge.target}`);
+            }
+
+            const sourceColor = new THREE.Color(CATEGORY_COLORS[source.category]);
+
+            const targetColor = new THREE.Color(CATEGORY_COLORS[target.category]);
+
+            const colorOffset = index * 6;
+            const attributeOffset = index * 2;
+
+            sourceColor.toArray(edgeColors, colorOffset);
+            targetColor.toArray(edgeColors, colorOffset + 3);
+
+            edgeWeights[attributeOffset] = edge.weight;
+            edgeWeights[attributeOffset + 1] = edge.weight;
+
+            edgeProgress[attributeOffset] = 0;
+            edgeProgress[attributeOffset + 1] = 1;
+        });
+
+        // Edge geometry
         this.edgeGeometry = new THREE.BufferGeometry();
 
-        this.edgePositionAttribute = new THREE.BufferAttribute(new Float32Array(this.validEdges.length * 6), 3);
+        this.edgePositionAttribute = new THREE.BufferAttribute(new Float32Array(edgeCount * 6), 3);
 
         this.edgePositionAttribute.setUsage(THREE.DynamicDrawUsage);
 
         this.edgeGeometry.setAttribute('position', this.edgePositionAttribute);
 
-        this.edgeMaterial = new THREE.LineBasicMaterial({
-            color: EDGE_COLOR,
+        this.edgeGeometry.setAttribute('color', new THREE.BufferAttribute(edgeColors, 3));
+
+        this.edgeGeometry.setAttribute('aWeight', new THREE.BufferAttribute(edgeWeights, 1));
+
+        this.edgeGeometry.setAttribute('aProgress', new THREE.BufferAttribute(edgeProgress, 1));
+
+        // Edge material
+        this.edgeMaterial = new THREE.ShaderMaterial({
+            vertexShader: knowledgeEdgeVertexShader,
+            fragmentShader: knowledgeEdgeFragmentShader,
+
+            uniforms: {
+                uMinOpacity: { value: 0.15 },
+                uMaxOpacity: { value: 0.85 },
+                uIntensity: { value: 1.2 },
+            },
+
+            vertexColors: true,
             transparent: true,
-            opacity: 0.4,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
         });
