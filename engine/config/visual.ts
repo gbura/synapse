@@ -60,11 +60,15 @@ export const VISUAL_CONFIG = {
         pickingRadiusFactor: 0.55,
 
         hover: {
-            scaleMultiplier: 1.45,
-            damping: 10.0,
+            scaleMultiplier: 1.3,
+            damping: 8.0,
 
             emissionBoost: 2.5,
             glowBoost: 0.8,
+
+            edgeIntensityBoost: 1.8,
+            edgeOpacityBoost: 0.35,
+            edgePulseBoost: 2.0,
         },
     },
 

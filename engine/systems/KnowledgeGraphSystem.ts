@@ -33,10 +33,18 @@ export class KnowledgeGraphSystem {
     private hoverValues: Float32Array;
     private hoverAttribute: THREE.InstancedBufferAttribute;
 
+    private nodeIndexById = new Map<string, number>();
+
+    private edgeHoverAttribute: THREE.BufferAttribute;
+
     constructor(private graph: KnowledgeGraph) {
         this.layout = new ForceDirectedLayout(graph);
 
         this.hoverValues = new Float32Array(this.graph.nodes.length);
+
+        this.graph.nodes.forEach((node, index) => {
+            this.nodeIndexById.set(node.id, index);
+        });
 
         // Nodes
         this.nodeGeometry = new THREE.PlaneGeometry(
@@ -165,6 +173,12 @@ export class KnowledgeGraphSystem {
 
         this.edgeGeometry.setAttribute('aPhase', new THREE.BufferAttribute(edgePhases, 1));
 
+        this.edgeHoverAttribute = new THREE.BufferAttribute(new Float32Array(edgeCount * 2), 1);
+
+        this.edgeHoverAttribute.setUsage(THREE.DynamicDrawUsage);
+
+        this.edgeGeometry.setAttribute('aHover', this.edgeHoverAttribute);
+
         // Edge material
         this.edgeMaterial = new THREE.ShaderMaterial({
             vertexShader: knowledgeEdgeVertexShader,
@@ -191,6 +205,18 @@ export class KnowledgeGraphSystem {
                 },
                 uPulseIntensity: {
                     value: VISUAL_CONFIG.knowledge.edges.pulseIntensity,
+                },
+
+                uHoverIntensityBoost: {
+                    value: VISUAL_CONFIG.interaction.hover.edgeIntensityBoost,
+                },
+
+                uHoverOpacityBoost: {
+                    value: VISUAL_CONFIG.interaction.hover.edgeOpacityBoost,
+                },
+
+                uHoverPulseBoost: {
+                    value: VISUAL_CONFIG.interaction.hover.edgePulseBoost,
                 },
             },
 
@@ -262,6 +288,44 @@ export class KnowledgeGraphSystem {
         }
     }
 
+    private updateEdgeHover(): void {
+        let needsUpdate = false;
+
+        this.validEdges.forEach((edge, index) => {
+            const sourceIndex = this.nodeIndexById.get(edge.source);
+
+            const targetIndex = this.nodeIndexById.get(edge.target);
+
+            if (sourceIndex === undefined || targetIndex === undefined) {
+                return;
+            }
+
+            const sourceHover = this.hoverValues[sourceIndex] ?? 0;
+
+            const targetHover = this.hoverValues[targetIndex] ?? 0;
+
+            const hover = Math.max(sourceHover, targetHover);
+
+            const vertexIndex = index * 2;
+
+            const current = this.edgeHoverAttribute.getX(vertexIndex);
+
+            if (current === hover) {
+                return;
+            }
+
+            this.edgeHoverAttribute.setX(vertexIndex, hover);
+
+            this.edgeHoverAttribute.setX(vertexIndex + 1, hover);
+
+            needsUpdate = true;
+        });
+
+        if (needsUpdate) {
+            this.edgeHoverAttribute.needsUpdate = true;
+        }
+    }
+
     private updateEdges() {
         this.validEdges.forEach((edge, index) => {
             const source = this.layout.getPosition(edge.source);
@@ -327,6 +391,7 @@ export class KnowledgeGraphSystem {
         this.layout.update(delta);
 
         this.updateHover(delta);
+        this.updateEdgeHover();
 
         this.updateNodes();
         this.updateEdges();
