@@ -221,6 +221,7 @@ synapse/
 │       ├── NeuralStructureSystem.ts
 │       ├── KnowledgeGraphSystem.ts
 │       ├── HoverRingRenderer.ts
+│       ├── NodeLabelRenderer.ts
 │       └── interaction/
 │           ├── NodePicking.ts
 │           ├── NodeSelectionSystem.ts
@@ -402,7 +403,8 @@ Current rendering responsibilities include:
 5. Update camera controls.
 6. Update node picking.
 7. Forward hover and selection state.
-8. Render through EffectComposer.
+8. Project contextual HTML labels using the current camera and node world matrices.
+9. Render through EffectComposer.
 
 The exact order should be preserved unless a change is justified.
 
@@ -1735,6 +1737,14 @@ Completed and user-tested:
 - [x] Verify all nine neighborhoods, both edge endpoints and clearing in headless Chrome.
 - [x] Production build and standalone TypeScript check.
 
+#### v0.5.5 — Floating Node Labels
+
+- [x] Project selected, hovered and direct neighbor names onto the viewport.
+- [x] Resolve label collisions by priority and fade distant neighbors.
+- [x] Verify selection, hover, camera distance, narrow viewport and clearing in Chrome. Production build and standalone TypeScript check passed.
+
+NodeLabelRenderer owns a fixed pool of HTML spans styled by UniverseCanvas.client.vue. The engine updates them after controls and picking. On selection changes, rank direct neighbors by importance using the existing adjacency index. Reserve priority for selection and hover, then place up to five neighbors. Reuse the last valid direction and suppress labels without a free slot. Labels ignore pointer input and are removed on disposal. Configure placement and fading in VISUAL_CONFIG.interaction.labels.
+
 Large-graph GPU performance remains unmeasured. Nuxt typecheck requires a Vue checker missing from the current dependencies. Use standalone TypeScript checks for engine code until resolved.
 
 ---
@@ -1744,29 +1754,6 @@ Large-graph GPU performance remains unmeasured. Nuxt typecheck requires a Vue ch
 The roadmap represents the intended development direction.
 
 Exact implementation details and milestone numbering may evolve.
-
-### v0.5.5 — Floating Node Labels
-
-Goals:
-
-- Display readable knowledge entity names.
-- Show contextual hover labels.
-- Preserve selected node labels.
-- Display labels for relevant neighboring concepts.
-- Prevent excessive label overlap.
-- Introduce distance-dependent visibility.
-- Implement smooth label transitions.
-- Maintain performance with larger datasets.
-
-Potential approaches:
-
-- CSS2DRenderer.
-- Projected HTML overlays.
-- Text sprites.
-- Signed distance field text.
-- GPU-based text rendering.
-
-The final implementation approach has not been selected.
 
 ### v0.6.0 — Cinematic Camera Travel
 
@@ -2151,11 +2138,11 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Implement v0.5.5 — Floating Node Labels.**
+**Implement v0.6.0 — Cinematic Camera Travel.**
 
 After successful verification:
 
-1. Implement cinematic camera navigation.
+1. Implement camera focus and return.
 2. Introduce contextual knowledge information.
 3. Introduce search and real-world knowledge integration.
 

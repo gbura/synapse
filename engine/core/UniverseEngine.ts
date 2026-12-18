@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { VISUAL_CONFIG } from '../config/visual';
+import { NodeLabelRenderer } from '../systems/NodeLabelRenderer';
 import { NodePicking } from '../systems/interaction/NodePicking';
 import { NodeSelectionSystem } from '../systems/interaction/NodeSelectionSystem';
 import { NodeInteraction } from '../systems/interaction/NodeInteraction';
@@ -25,6 +26,7 @@ export class UniverseEngine {
     private neuralStructureSystem: NeuralStructureSystem;
     private knowledgeGraphSystem: KnowledgeGraphSystem;
 
+    private labels: NodeLabelRenderer;
     private nodePicking: NodePicking;
     private nodeSelection: NodeSelectionSystem;
     private nodeInteraction: NodeInteraction;
@@ -102,6 +104,7 @@ export class UniverseEngine {
         this.knowledgeGraphSystem = new KnowledgeGraphSystem(knowledgeGraph);
         this.scene.add(this.knowledgeGraphSystem.group);
 
+        this.labels = new NodeLabelRenderer(this.knowledgeGraphSystem, container, width, height);
         this.nodePicking = new NodePicking(this.renderer.domElement, this.camera, this.knowledgeGraphSystem);
 
         this.nodeSelection = new NodeSelectionSystem();
@@ -135,6 +138,7 @@ export class UniverseEngine {
             this.knowledgeGraphSystem.setHoveredNode(hoveredNode?.id ?? null);
             this.knowledgeGraphSystem.setSelectedNode(selectedNodeId);
 
+            this.labels.update(this.camera, selectedNodeId, hoveredNode?.id ?? null, delta);
             this.composer.render(delta);
         };
 
@@ -154,6 +158,7 @@ export class UniverseEngine {
 
         this.renderer.setSize(width, height);
         this.composer.setSize(width, height);
+        this.labels.resize(width, height);
     }
 
     dispose() {
@@ -165,6 +170,7 @@ export class UniverseEngine {
         this.nodeInteraction.dispose();
         this.nodeSelection.clear();
         this.nodePicking.dispose();
+        this.labels.dispose();
 
         this.controls.dispose();
         this.timer.dispose();

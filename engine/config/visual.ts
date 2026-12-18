@@ -88,6 +88,15 @@ export const VISUAL_CONFIG = {
             pulseIntensity: 0.25,
         },
 
+        labels: {
+            maxNeighbors: 5,
+            fadeStart: 135,
+            fadeEnd: 210,
+            damping: 12,
+            gap: 21,
+            margin: 6,
+        },
+
         focus: {
             nodeDim: 0.22,
             edgeDim: 0.13,

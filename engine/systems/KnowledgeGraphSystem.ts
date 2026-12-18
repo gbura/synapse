@@ -464,6 +464,20 @@ export class KnowledgeGraphSystem {
         this.edgeGeometry.computeBoundingSphere();
     }
 
+    getNodeIndex(id: string): number | undefined {
+        return this.nodeIndexById.get(id);
+    }
+
+    forEachNeighbor(id: string, visit: (index: number) => void): void {
+        const selected = this.nodeIndexById.get(id);
+
+        this.adjacency.get(id)?.forEach(({ neighbor }) => {
+            if (neighbor !== selected) {
+                visit(neighbor);
+            }
+        });
+    }
+
     getNodes(): readonly KnowledgeNode[] {
         return this.graph.nodes;
     }

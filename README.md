@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.5.4-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.5.5-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -31,11 +31,13 @@ The current graph uses predefined knowledge data. Search and integration with ex
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.4 — glowing knowledge nodes, animated connections, spiral particle galaxy, and neural structures" width="100%">
 
-## What works today — v0.5.4
+## What works today — v0.5.5
 
 ### Interaction
 
-Hover to inspect a node and its edges. Click a node to keep its rotating ring and pulsing glow visible. Its direct neighbors and connecting edges brighten while the rest of the graph fades. Hover remains available throughout. Click empty space or press Escape to clear the selection.
+Hover to reveal a topic name and highlight its edges. Click a node to keep its rotating ring and pulsing glow visible. Its direct neighbors and connecting edges brighten while the rest of the graph fades. Hover remains available throughout. Click empty space or press Escape to clear the selection.
+
+The selected name stays visible while its node is on screen. Up to five neighboring topics appear when space permits. Zoom out to fade neighboring names while keeping the selection readable.
 
 ### Universe foundation
 
@@ -109,6 +111,7 @@ synapse/
 │   └── systems/
 │       ├── interaction/
 │       ├── HoverRingRenderer.ts
+│       ├── NodeLabelRenderer.ts
 │       ├── ParticleSystem.ts
 │       ├── NeuralStructureSystem.ts
 │       └── KnowledgeGraphSystem.ts
@@ -130,6 +133,7 @@ synapse/
 | `ParticleSystem`            | Procedural galaxy generation and animation                                   |
 | `NeuralStructureSystem`     | Organic branching structures and decorative neural environment               |
 | `interaction/`              | Pointer picking, drag detection and persistent selection                     |
+| `NodeLabelRenderer`         | Projected HTML names, distance fading and collision handling                 |
 | `HoverRingRenderer`         | Instanced hover and selection rings                                          |
 | `KnowledgeGraphSystem`      | Instanced nodes, dynamic edges, shader uniforms, and graph rendering         |
 | `ForceDirectedLayout`       | Spatial layout simulation and category clustering                            |
@@ -184,7 +188,7 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 | **v0.2**   | Procedural particle universe                                                | Complete    |
 | **v0.3**   | Organic neural structures                                                   | Complete    |
 | **v0.4**   | Knowledge graph, spatial layout, clustering, shaders, and visual polish     | Complete    |
-| **v0.5**   | Interaction system and knowledge exploration                                | In progress |
+| **v0.5**   | Interaction system and knowledge exploration                                | Complete    |
 | **v0.6**   | Cinematic camera travel and focus                                           | Planned     |
 | **Future** | Larger graphs, richer exploration, accessibility, and performance profiling | Exploration |
 
@@ -208,7 +212,7 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 - [x] v0.5.2 — Hover Effects
 - [x] v0.5.3 — Persistent Selection & Shader Animation
 - [x] v0.5.4 — Connected Nodes Highlighting
-- [ ] v0.5.5 — Floating Node Labels
+- [x] v0.5.5 — Floating Node Labels
 
 Later milestones cover camera travel (v0.6), topic information and navigation (v0.7), search (v0.8) and external data (v0.9).
 
@@ -258,9 +262,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.5.4 — Connected Nodes Highlighting.
+**Current milestone:** v0.5.5 — Floating Node Labels.
 
-**Next milestone:** v0.5.5 — Floating Node Labels.
+**Next milestone:** v0.6.0 — Cinematic Camera Travel.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 
