@@ -45,6 +45,7 @@ export class KnowledgeGraphSystem {
                 uCoreRadius: { value: 0.18 },
                 uGlowFalloff: { value: 3.0 },
                 uGlowIntensity: { value: 0.85 },
+                uEmissionIntensity: { value: 1.5 },
             },
 
             transparent: true,

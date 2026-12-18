@@ -2,6 +2,7 @@ export const knowledgeNodeFragmentShader = /* glsl */ `
     uniform float uCoreRadius;
     uniform float uGlowFalloff;
     uniform float uGlowIntensity;
+    uniform float uEmissionIntensity;
 
     varying vec2 vUv;
     varying vec3 vColor;
@@ -31,6 +32,8 @@ export const knowledgeNodeFragmentShader = /* glsl */ `
             vec3(1.0),
             core
         );
+
+        color *= 1.0 + core * uEmissionIntensity;
 
         float alpha = clamp(core + glow, 0.0, 1.0);
 

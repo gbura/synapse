@@ -10,9 +10,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const SCENE_BACKGROUND_COLOR = '#020308';
-const BLOOM_STRENGTH = 0.8;
-const BLOOM_RADIUS = 0.4;
-const BLOOM_THRESHOLD = 0.65;
+const BLOOM_STRENGTH = 0.65;
+const BLOOM_RADIUS = 0.35;
+const BLOOM_THRESHOLD = 0.85;
 
 export class UniverseEngine {
     private scene: THREE.Scene;
