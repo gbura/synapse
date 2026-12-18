@@ -31,6 +31,7 @@ export class KnowledgeGraphSystem {
     private hoveredNodeId: string | null = null;
 
     private hoverValues: Float32Array;
+    private hoverAttribute: THREE.InstancedBufferAttribute;
 
     constructor(private graph: KnowledgeGraph) {
         this.layout = new ForceDirectedLayout(graph);
@@ -42,6 +43,13 @@ export class KnowledgeGraphSystem {
             VISUAL_CONFIG.knowledge.nodes.planeSize,
             VISUAL_CONFIG.knowledge.nodes.planeSize,
         );
+
+        this.hoverAttribute = new THREE.InstancedBufferAttribute(this.hoverValues, 1);
+
+        this.hoverAttribute.setUsage(THREE.DynamicDrawUsage);
+
+        this.nodeGeometry.setAttribute('aHover', this.hoverAttribute);
+
         this.nodeMaterial = new THREE.ShaderMaterial({
             vertexShader: knowledgeNodeVertexShader,
             fragmentShader: knowledgeNodeFragmentShader,
@@ -58,6 +66,14 @@ export class KnowledgeGraphSystem {
                 },
                 uEmissionIntensity: {
                     value: VISUAL_CONFIG.knowledge.nodes.emissionIntensity,
+                },
+
+                uHoverEmissionBoost: {
+                    value: VISUAL_CONFIG.interaction.hover.emissionBoost,
+                },
+
+                uHoverGlowBoost: {
+                    value: VISUAL_CONFIG.interaction.hover.glowBoost,
                 },
             },
 
@@ -221,18 +237,29 @@ export class KnowledgeGraphSystem {
     }
 
     private updateHover(delta: number): void {
+        let needsUpdate = false;
+
         this.graph.nodes.forEach((node, index) => {
             const target = node.id === this.hoveredNodeId ? 1 : 0;
 
             const current = this.hoverValues[index] ?? 0;
 
-            this.hoverValues[index] = THREE.MathUtils.damp(
-                current,
-                target,
-                VISUAL_CONFIG.interaction.hover.damping,
-                delta,
-            );
+            let next = THREE.MathUtils.damp(current, target, VISUAL_CONFIG.interaction.hover.damping, delta);
+
+            if (Math.abs(next - target) < 0.0001) {
+                next = target;
+            }
+
+            this.hoverValues[index] = next;
+
+            if (this.hoverValues[index] !== current) {
+                needsUpdate = true;
+            }
         });
+
+        if (needsUpdate) {
+            this.hoverAttribute.needsUpdate = true;
+        }
     }
 
     private updateEdges() {

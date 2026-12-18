@@ -4,8 +4,12 @@ export const knowledgeNodeFragmentShader = /* glsl */ `
     uniform float uGlowIntensity;
     uniform float uEmissionIntensity;
 
+    uniform float uHoverEmissionBoost;
+    uniform float uHoverGlowBoost;
+
     varying vec2 vUv;
     varying vec3 vColor;
+    varying float vHover;
 
     void main() {
         vec2 centeredUv = vUv * 2.0 - 1.0;
@@ -16,6 +20,16 @@ export const knowledgeNodeFragmentShader = /* glsl */ `
             discard;
         }
 
+        float hover = clamp(vHover, 0.0, 1.0);
+
+        float emissionIntensity =
+            uEmissionIntensity +
+            hover * uHoverEmissionBoost;
+
+        float glowIntensity =
+            uGlowIntensity +
+            hover * uHoverGlowBoost;
+
         float core = 1.0 - smoothstep(
             0.0,
             uCoreRadius,
@@ -25,7 +39,7 @@ export const knowledgeNodeFragmentShader = /* glsl */ `
         float glow = pow(
             max(1.0 - distanceFromCenter, 0.0),
             uGlowFalloff
-        ) * uGlowIntensity;
+        ) * glowIntensity;
 
         vec3 color = mix(
             vColor,
@@ -33,9 +47,13 @@ export const knowledgeNodeFragmentShader = /* glsl */ `
             core
         );
 
-        color *= 1.0 + core * uEmissionIntensity;
+        color *= 1.0 + core * emissionIntensity;
 
-        float alpha = clamp(core + glow, 0.0, 1.0);
+        float alpha = clamp(
+            core + glow,
+            0.0,
+            1.0
+        );
 
         gl_FragColor = vec4(color, alpha);
 

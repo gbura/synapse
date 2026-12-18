@@ -62,6 +62,9 @@ export const VISUAL_CONFIG = {
         hover: {
             scaleMultiplier: 1.45,
             damping: 10.0,
+
+            emissionBoost: 2.5,
+            glowBoost: 0.8,
         },
     },
 
