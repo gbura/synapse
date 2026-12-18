@@ -1,8 +1,5 @@
 import * as THREE from 'three';
-
-const DEFAULT_PARTICLE_COUNT = 15000;
-const INNER_COLOR = '#a7fff3';
-const OUTER_COLOR = '#176b85';
+import { VISUAL_CONFIG } from '../config/visual';
 
 export class ParticleSystem {
     readonly points: THREE.Points;
@@ -10,14 +7,17 @@ export class ParticleSystem {
     private geometry: THREE.BufferGeometry;
     private material: THREE.PointsMaterial;
 
-    constructor(count: number = DEFAULT_PARTICLE_COUNT) {
+    constructor(count: number = VISUAL_CONFIG.particles.count) {
         this.geometry = new THREE.BufferGeometry();
 
-        const positions = new Float32Array(count * 3); // DEFAULT_PARTICLE_COUNT * 3 = 45000
-        const colors = new Float32Array(count * 3); // DEFAULT_PARTICLE_COUNT * 3 = 45000
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
 
-        const innerColor = new THREE.Color(INNER_COLOR);
-        const outerColor = new THREE.Color(OUTER_COLOR);
+        const innerColor = new THREE.Color(VISUAL_CONFIG.particles.innerColor);
+
+        const outerColor = new THREE.Color(VISUAL_CONFIG.particles.outerColor);
+
+        const mixedColor = new THREE.Color();
 
         const arms = 5;
         const radius = 65;
@@ -43,14 +43,22 @@ export class ParticleSystem {
 
             positions[i3 + 2] = Math.sin(angle) * distance + randomOffset();
 
+            // Normalized radial distance
+            const normalizedDistance = Math.min(distance / radius, 1);
+
             // Color gradient based on distance
-            const mixedColor = innerColor.clone();
+            mixedColor.copy(innerColor).lerp(outerColor, normalizedDistance);
 
-            mixedColor.lerp(outerColor, Math.min(distance / radius, 1));
+            // Radial brightness attenuation
+            const brightness = THREE.MathUtils.lerp(
+                VISUAL_CONFIG.particles.centerBrightness,
+                VISUAL_CONFIG.particles.outerBrightness,
+                Math.pow(normalizedDistance, VISUAL_CONFIG.particles.brightnessFalloff),
+            );
 
-            colors[i3] = mixedColor.r;
-            colors[i3 + 1] = mixedColor.g;
-            colors[i3 + 2] = mixedColor.b;
+            mixedColor.multiplyScalar(brightness);
+
+            mixedColor.toArray(colors, i3);
         }
 
         this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -58,22 +66,22 @@ export class ParticleSystem {
         this.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         this.material = new THREE.PointsMaterial({
-            size: 0.16,
+            size: VISUAL_CONFIG.particles.size,
             sizeAttenuation: true,
             vertexColors: true,
             transparent: true,
-            opacity: 0.85,
+            opacity: VISUAL_CONFIG.particles.opacity,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
         });
 
         this.points = new THREE.Points(this.geometry, this.material);
 
-        this.points.rotation.x = 0.35;
+        this.points.rotation.x = VISUAL_CONFIG.particles.tilt;
     }
 
     update(delta: number) {
-        this.points.rotation.y += delta * 0.015;
+        this.points.rotation.y += delta * VISUAL_CONFIG.particles.rotationSpeed;
     }
 
     dispose() {

@@ -8,11 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-const SCENE_BACKGROUND_COLOR = '#020308';
-const BLOOM_STRENGTH = 0.65;
-const BLOOM_RADIUS = 0.35;
-const BLOOM_THRESHOLD = 0.85;
+import { VISUAL_CONFIG } from '../config/visual';
 
 export class UniverseEngine {
     private scene: THREE.Scene;
@@ -37,7 +33,7 @@ export class UniverseEngine {
 
         // Scene
         this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(SCENE_BACKGROUND_COLOR);
+        this.scene.background = new THREE.Color(VISUAL_CONFIG.scene.background);
 
         // Camera
         const aspect = width > 0 && height > 0 ? width / height : 1;
@@ -53,14 +49,14 @@ export class UniverseEngine {
             alpha: false,
         });
 
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, VISUAL_CONFIG.scene.maxPixelRatio));
 
         this.renderer.setSize(width, height);
 
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.0;
+        this.renderer.toneMappingExposure = VISUAL_CONFIG.scene.exposure;
 
         container.appendChild(this.renderer.domElement);
 
@@ -70,9 +66,9 @@ export class UniverseEngine {
 
         this.bloomPass = new UnrealBloomPass(
             new THREE.Vector2(width, height),
-            BLOOM_STRENGTH,
-            BLOOM_RADIUS,
-            BLOOM_THRESHOLD,
+            VISUAL_CONFIG.bloom.strength,
+            VISUAL_CONFIG.bloom.radius,
+            VISUAL_CONFIG.bloom.threshold,
         );
 
         this.outputPass = new OutputPass();

@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-
-const LINE_MATERIAL_COLOR = '#36c8cb';
-const NODE_MATERIAL_COLOR = '#a8fff4';
+import { VISUAL_CONFIG } from '../config/visual';
 
 export class NeuralStructureSystem {
     readonly group = new THREE.Group();
@@ -92,9 +90,9 @@ export class NeuralStructureSystem {
         this.lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
 
         this.lineMaterial = new THREE.LineBasicMaterial({
-            color: LINE_MATERIAL_COLOR,
+            color: VISUAL_CONFIG.neural.lineColor,
             transparent: true,
-            opacity: 0.24,
+            opacity: VISUAL_CONFIG.neural.lineOpacity,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
         });
@@ -108,11 +106,11 @@ export class NeuralStructureSystem {
         this.nodeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(nodePositions, 3));
 
         this.nodeMaterial = new THREE.PointsMaterial({
-            color: NODE_MATERIAL_COLOR,
-            size: 0.48,
+            color: VISUAL_CONFIG.neural.nodeColor,
+            size: VISUAL_CONFIG.neural.nodeSize,
             sizeAttenuation: true,
             transparent: true,
-            opacity: 0.9,
+            opacity: VISUAL_CONFIG.neural.nodeOpacity,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
         });
@@ -123,7 +121,7 @@ export class NeuralStructureSystem {
     }
 
     update(delta: number) {
-        this.group.rotation.y -= delta * 0.006;
+        this.group.rotation.y -= delta * VISUAL_CONFIG.neural.rotationSpeed;
     }
 
     dispose() {

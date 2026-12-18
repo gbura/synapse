@@ -1,0 +1,77 @@
+import type { KnowledgeCategory } from '../../types/knowledge';
+
+export const VISUAL_CONFIG = {
+    scene: {
+        background: '#020308',
+        maxPixelRatio: 2,
+        exposure: 1.0,
+    },
+
+    bloom: {
+        strength: 0.45,
+        radius: 0.3,
+        threshold: 1.0,
+    },
+
+    particles: {
+        count: 15000,
+
+        innerColor: '#a7fff3',
+        outerColor: '#176b85',
+
+        size: 0.16,
+        opacity: 0.55,
+
+        centerBrightness: 0.25,
+        outerBrightness: 1.0,
+        brightnessFalloff: 0.5,
+
+        tilt: 0.35,
+        rotationSpeed: 0.015,
+    },
+
+    knowledge: {
+        rotationSpeed: 0.012,
+
+        nodes: {
+            planeSize: 6,
+
+            minScale: 0.6,
+            importanceScale: 1.4,
+
+            coreRadius: 0.14,
+            glowFalloff: 3.0,
+            glowIntensity: 0.75,
+            emissionIntensity: 1.2,
+        },
+
+        edges: {
+            minOpacity: 0.15,
+            maxOpacity: 0.85,
+            intensity: 1.2,
+
+            flowSpeed: 0.25,
+            pulseWidth: 0.07,
+            pulseIntensity: 3.0,
+        },
+    },
+
+    neural: {
+        lineColor: '#36c8cb',
+        lineOpacity: 0.24,
+
+        nodeColor: '#a8fff4',
+        nodeSize: 0.48,
+        nodeOpacity: 0.9,
+
+        rotationSpeed: 0.006,
+    },
+
+    categories: {
+        mathematics: '#38bdf8',
+        physics: '#a78bfa',
+        biology: '#34d399',
+        technology: '#fbbf24',
+        philosophy: '#f472b6',
+    } satisfies Record<KnowledgeCategory, string>,
+} as const;

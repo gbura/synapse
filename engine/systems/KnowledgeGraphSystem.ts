@@ -1,18 +1,11 @@
 import * as THREE from 'three';
-import type { KnowledgeCategory, KnowledgeGraph, KnowledgeEdge } from '../../types/knowledge';
+import type { KnowledgeGraph, KnowledgeEdge } from '../../types/knowledge';
 import { ForceDirectedLayout } from '../layouts/ForceDirectedLayout';
 import { knowledgeNodeVertexShader } from '../shaders/knowledgeNode/vertex';
 import { knowledgeNodeFragmentShader } from '../shaders/knowledgeNode/fragment';
 import { knowledgeEdgeVertexShader } from '../shaders/knowledgeEdge/vertex';
 import { knowledgeEdgeFragmentShader } from '../shaders/knowledgeEdge/fragment';
-
-const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
-    mathematics: '#38bdf8',
-    physics: '#a78bfa',
-    biology: '#34d399',
-    technology: '#fbbf24',
-    philosophy: '#f472b6',
-};
+import { VISUAL_CONFIG } from '../config/visual';
 
 export class KnowledgeGraphSystem {
     readonly group = new THREE.Group();
@@ -38,16 +31,27 @@ export class KnowledgeGraphSystem {
         this.layout = new ForceDirectedLayout(graph);
 
         // Nodes
-        this.nodeGeometry = new THREE.PlaneGeometry(6, 6);
+        this.nodeGeometry = new THREE.PlaneGeometry(
+            VISUAL_CONFIG.knowledge.nodes.planeSize,
+            VISUAL_CONFIG.knowledge.nodes.planeSize,
+        );
         this.nodeMaterial = new THREE.ShaderMaterial({
             vertexShader: knowledgeNodeVertexShader,
             fragmentShader: knowledgeNodeFragmentShader,
 
             uniforms: {
-                uCoreRadius: { value: 0.18 },
-                uGlowFalloff: { value: 3.0 },
-                uGlowIntensity: { value: 0.85 },
-                uEmissionIntensity: { value: 1.5 },
+                uCoreRadius: {
+                    value: VISUAL_CONFIG.knowledge.nodes.coreRadius,
+                },
+                uGlowFalloff: {
+                    value: VISUAL_CONFIG.knowledge.nodes.glowFalloff,
+                },
+                uGlowIntensity: {
+                    value: VISUAL_CONFIG.knowledge.nodes.glowIntensity,
+                },
+                uEmissionIntensity: {
+                    value: VISUAL_CONFIG.knowledge.nodes.emissionIntensity,
+                },
             },
 
             transparent: true,
@@ -62,7 +66,7 @@ export class KnowledgeGraphSystem {
         this.nodeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
         this.graph.nodes.forEach((node, index) => {
-            this.nodeMesh.setColorAt(index, new THREE.Color(CATEGORY_COLORS[node.category]));
+            this.nodeMesh.setColorAt(index, new THREE.Color(VISUAL_CONFIG.categories[node.category]));
         });
 
         if (this.nodeMesh.instanceColor) {
@@ -99,9 +103,9 @@ export class KnowledgeGraphSystem {
                 throw new Error(`Invalid knowledge edge: ${edge.source} -> ${edge.target}`);
             }
 
-            const sourceColor = new THREE.Color(CATEGORY_COLORS[source.category]);
+            const sourceColor = new THREE.Color(VISUAL_CONFIG.categories[source.category]);
 
-            const targetColor = new THREE.Color(CATEGORY_COLORS[target.category]);
+            const targetColor = new THREE.Color(VISUAL_CONFIG.categories[target.category]);
 
             const colorOffset = index * 6;
             const attributeOffset = index * 2;
@@ -144,14 +148,27 @@ export class KnowledgeGraphSystem {
             fragmentShader: knowledgeEdgeFragmentShader,
 
             uniforms: {
-                uMinOpacity: { value: 0.15 },
-                uMaxOpacity: { value: 0.85 },
-                uIntensity: { value: 1.2 },
+                uMinOpacity: {
+                    value: VISUAL_CONFIG.knowledge.edges.minOpacity,
+                },
+                uMaxOpacity: {
+                    value: VISUAL_CONFIG.knowledge.edges.maxOpacity,
+                },
+                uIntensity: {
+                    value: VISUAL_CONFIG.knowledge.edges.intensity,
+                },
 
                 uTime: { value: 0 },
-                uFlowSpeed: { value: 0.25 },
-                uPulseWidth: { value: 0.07 },
-                uPulseIntensity: { value: 3.0 },
+
+                uFlowSpeed: {
+                    value: VISUAL_CONFIG.knowledge.edges.flowSpeed,
+                },
+                uPulseWidth: {
+                    value: VISUAL_CONFIG.knowledge.edges.pulseWidth,
+                },
+                uPulseIntensity: {
+                    value: VISUAL_CONFIG.knowledge.edges.pulseIntensity,
+                },
             },
 
             vertexColors: true,
@@ -176,7 +193,9 @@ export class KnowledgeGraphSystem {
                 return;
             }
 
-            const size = 0.6 + node.importance * 1.4;
+            const size =
+                VISUAL_CONFIG.knowledge.nodes.minScale +
+                node.importance * VISUAL_CONFIG.knowledge.nodes.importanceScale;
 
             this.dummy.position.copy(position);
             this.dummy.scale.setScalar(size);
@@ -219,7 +238,7 @@ export class KnowledgeGraphSystem {
         this.updateNodes();
         this.updateEdges();
 
-        this.group.rotation.y += delta * 0.012;
+        this.group.rotation.y += delta * VISUAL_CONFIG.knowledge.rotationSpeed;
     }
 
     dispose() {
