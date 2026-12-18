@@ -17,6 +17,10 @@ export const knowledgeEdgeFragmentShader = /* glsl */ `
     varying float vProgress;
     varying float vPhase;
     varying float vHover;
+    varying float vConnected;
+    uniform float uFocus;
+    uniform float uDim;
+    uniform float uConnectedBrightness;
 
     void main() {
         float weight = clamp(vWeight, 0.0, 1.0);
@@ -91,7 +95,12 @@ export const knowledgeEdgeFragmentShader = /* glsl */ `
             pulse * weight
         );
 
-        gl_FragColor = vec4(color, opacity);
+        // Apply focus to the entire line, including its moving pulse.
+        float background = max(0.0, uFocus - vConnected);
+        float brightness = 1.0 - background * (1.0 - uDim) * (1.0 - hover)
+            + vConnected * (uConnectedBrightness - 1.0) * (1.0 - hover);
+
+        gl_FragColor = vec4(color * brightness, opacity);
 
         #include <colorspace_fragment>
     }

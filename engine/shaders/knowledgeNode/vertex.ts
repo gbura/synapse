@@ -1,5 +1,9 @@
 export const knowledgeNodeVertexShader = /* glsl */ `
     attribute float aHover;
+    attribute float aConnected;
+    varying float vConnected;
+    attribute float aSelected;
+    varying float vSelected;
 
     varying vec2 vUv;
     varying vec3 vColor;
@@ -9,6 +13,8 @@ export const knowledgeNodeVertexShader = /* glsl */ `
         vUv = uv;
         vColor = instanceColor;
         vHover = aHover;
+        vConnected = aConnected;
+        vSelected = aSelected;
 
         vec4 instancePosition =
             instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);

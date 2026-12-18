@@ -1,4 +1,9 @@
 export const hoverRingFragmentShader = /* glsl */ `
+    varying float vSelected;
+    uniform float uSelectionRadius;
+    uniform float uSelectionThickness;
+    uniform float uSelectionSpeed;
+    uniform float uSelectionIntensity;
     uniform float uTime;
 
     uniform float uInnerRadius;
@@ -44,7 +49,7 @@ export const hoverRingFragmentShader = /* glsl */ `
         float aa = max(fwidth(radius), 0.001);
 
         if (
-            vHover < 0.001 ||
+            max(vHover, vSelected) < 0.001 ||
             radius >= 1.0 ||
             radius < 0.1
         ) {
@@ -145,6 +150,10 @@ export const hoverRingFragmentShader = /* glsl */ `
             0.15
         );
 
+        float arcs = smoothstep(0.35, 0.55, cos(4.0 * (angle - uTime * uSelectionSpeed)));
+        float selection = ringMask(radius, uSelectionRadius, uSelectionThickness, aa)
+            * (0.32 + 0.68 * arcs) * vSelected * uSelectionIntensity;
+
         float alpha = clamp(
             mask * vHover,
             0.0,
@@ -152,8 +161,8 @@ export const hoverRingFragmentShader = /* glsl */ `
         );
 
         gl_FragColor = vec4(
-            color * uIntensity,
-            alpha
+            color,
+            clamp(alpha * uIntensity + selection, 0.0, 1.0)
         );
 
         #include <colorspace_fragment>

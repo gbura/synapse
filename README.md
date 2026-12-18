@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.4.0-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.5.4-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -25,13 +25,17 @@ What if exploring knowledge felt less like navigating a list of search results a
 
 The project has evolved from a procedural 3D environment into a working **spatial knowledge graph**, combining a force-directed layout, category-based clusters, custom GPU shaders, and animated connections within a neural-inspired universe.
 
-The current graph uses predefined knowledge data. Direct topic interactions, search, and integration with external knowledge sources are upcoming milestones.
+The current graph uses predefined knowledge data. Search and integration with external knowledge sources are upcoming milestones.
 
 ## Current preview
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.4 — glowing knowledge nodes, animated connections, spiral particle galaxy, and neural structures" width="100%">
 
-## What works today — v0.4.0
+## What works today — v0.5.4
+
+### Interaction
+
+Hover to inspect a node and its edges. Click a node to keep its rotating ring and pulsing glow visible. Its direct neighbors and connecting edges brighten while the rest of the graph fades. Hover remains available throughout. Click empty space or press Escape to clear the selection.
 
 ### Universe foundation
 
@@ -95,6 +99,7 @@ synapse/
 │   ├── layouts/
 │   │   └── ForceDirectedLayout.ts
 │   ├── shaders/
+│   │   ├── hoverRing/
 │   │   ├── knowledgeNode/
 │   │   │   ├── vertex.ts
 │   │   │   └── fragment.ts
@@ -102,6 +107,8 @@ synapse/
 │   │       ├── vertex.ts
 │   │       └── fragment.ts
 │   └── systems/
+│       ├── interaction/
+│       ├── HoverRingRenderer.ts
 │       ├── ParticleSystem.ts
 │       ├── NeuralStructureSystem.ts
 │       └── KnowledgeGraphSystem.ts
@@ -122,6 +129,8 @@ synapse/
 | `UniverseEngine`            | Scene orchestration, camera, controls, timing, post-processing, and teardown |
 | `ParticleSystem`            | Procedural galaxy generation and animation                                   |
 | `NeuralStructureSystem`     | Organic branching structures and decorative neural environment               |
+| `interaction/`              | Pointer picking, drag detection and persistent selection                     |
+| `HoverRingRenderer`         | Instanced hover and selection rings                                          |
 | `KnowledgeGraphSystem`      | Instanced nodes, dynamic edges, shader uniforms, and graph rendering         |
 | `ForceDirectedLayout`       | Spatial layout simulation and category clustering                            |
 | `knowledgeNode` shaders     | GPU billboarding, node cores, glow, and emission                             |
@@ -175,8 +184,8 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 | **v0.2**   | Procedural particle universe                                                | Complete    |
 | **v0.3**   | Organic neural structures                                                   | Complete    |
 | **v0.4**   | Knowledge graph, spatial layout, clustering, shaders, and visual polish     | Complete    |
-| **v0.5**   | Interaction system and knowledge exploration                                | Next        |
-| **v0.6**   | External knowledge sources and data integration                             | Planned     |
+| **v0.5**   | Interaction system and knowledge exploration                                | In progress |
+| **v0.6**   | Cinematic camera travel and focus                                           | Planned     |
 | **Future** | Larger graphs, richer exploration, accessibility, and performance profiling | Exploration |
 
 ### v0.4 — Knowledge Graph
@@ -195,13 +204,13 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 
 ### v0.5 — Interaction System
 
-- [ ] v0.5.1 — Node Picking: detect nodes under the pointer, accounting for GPU billboarding.
-- [ ] v0.5.2 — Hover State: visual feedback and cursor changes.
-- [ ] v0.5.3 — Node Selection: select topics and highlight connected nodes.
-- [ ] v0.5.4 — Camera Navigation: smooth camera transitions using GSAP.
-- [ ] v0.5.5 — Node Labels: spatial topic labels.
-- [ ] v0.5.6 — Knowledge Panel: contextual topic information integrated with Vue.
-- [ ] v0.5.7 — Graph Exploration: search, category filtering, and relationship navigation.
+- [x] v0.5.1 — Node Picking
+- [x] v0.5.2 — Hover Effects
+- [x] v0.5.3 — Persistent Selection & Shader Animation
+- [x] v0.5.4 — Connected Nodes Highlighting
+- [ ] v0.5.5 — Floating Node Labels
+
+Later milestones cover camera travel (v0.6), topic information and navigation (v0.7), search (v0.8) and external data (v0.9).
 
 ### Long-term direction
 
@@ -249,9 +258,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.4.0 — Knowledge Graph & Visual Polish.
+**Current milestone:** v0.5.4 — Connected Nodes Highlighting.
 
-**Next milestone:** v0.5 — Interaction System.
+**Next milestone:** v0.5.5 — Floating Node Labels.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 

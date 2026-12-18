@@ -10,12 +10,20 @@ export class HoverRingRenderer {
     private geometry: THREE.PlaneGeometry;
     private material: THREE.ShaderMaterial;
 
-    constructor(nodes: readonly KnowledgeNode[], hoverAttribute: THREE.InstancedBufferAttribute) {
+    constructor(
+        nodes: readonly KnowledgeNode[],
+        hoverAttribute: THREE.InstancedBufferAttribute,
+        selectedAttribute: THREE.InstancedBufferAttribute,
+    ) {
         const config = VISUAL_CONFIG.interaction.ring;
 
         this.geometry = new THREE.PlaneGeometry(config.planeSize, config.planeSize);
 
         this.geometry.setAttribute('aHover', hoverAttribute);
+
+        this.geometry.setAttribute('aSelected', selectedAttribute);
+
+        const selection = VISUAL_CONFIG.interaction.selection.ring;
 
         this.material = new THREE.ShaderMaterial({
             vertexShader: hoverRingVertexShader,
@@ -24,6 +32,10 @@ export class HoverRingRenderer {
             uniforms: {
                 uTime: { value: 0 },
 
+                uSelectionRadius: { value: selection.radius },
+                uSelectionThickness: { value: selection.thickness },
+                uSelectionSpeed: { value: selection.rotationSpeed },
+                uSelectionIntensity: { value: selection.intensity },
                 uInnerRadius: {
                     value: config.innerRadius,
                 },

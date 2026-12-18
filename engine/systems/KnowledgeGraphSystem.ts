@@ -8,6 +8,40 @@ import { knowledgeEdgeVertexShader } from '../shaders/knowledgeEdge/vertex';
 import { knowledgeEdgeFragmentShader } from '../shaders/knowledgeEdge/fragment';
 import { VISUAL_CONFIG } from '../config/visual';
 
+// Only indices whose membership changed need interpolation. Both endpoints share the same edge value.
+class ConnectionTransition {
+    private targets = new Map<number, number>();
+
+    constructor(
+        readonly attribute: THREE.BufferAttribute,
+        private verticesPerItem: number,
+    ) {
+        attribute.setUsage(THREE.DynamicDrawUsage);
+    }
+
+    set(index: number, target: 0 | 1): void {
+        this.targets.set(index, target);
+    }
+
+    update(step: number): void {
+        if (!this.targets.size) return;
+
+        const { attribute, verticesPerItem } = this;
+        this.targets.forEach((target, index) => {
+            const offset = index * verticesPerItem;
+            const current = attribute.getX(offset);
+            const next = THREE.MathUtils.lerp(current, target, step);
+            const value = Math.abs(next - target) < 0.0001 ? target : next;
+            if (value === target) this.targets.delete(index);
+            if (current === value) return;
+
+            attribute.array.fill(value, offset, offset + verticesPerItem);
+            attribute.addUpdateRange(offset, verticesPerItem);
+            attribute.needsUpdate = true;
+        });
+    }
+}
+
 export class KnowledgeGraphSystem {
     readonly group = new THREE.Group();
 
@@ -32,6 +66,12 @@ export class KnowledgeGraphSystem {
     private hoveredNodeId: string | null = null;
     private selectedNodeId: string | null = null;
 
+    private adjacency = new Map<string, { neighbor: number; edge: number }[]>();
+    private connectedNodes: ConnectionTransition;
+    private connectedEdges: ConnectionTransition;
+    private focus = { value: 0 };
+
+    private selectedAttribute: THREE.InstancedBufferAttribute;
     private hoverValues: Float32Array;
     private hoverAttribute: THREE.InstancedBufferAttribute;
 
@@ -41,7 +81,7 @@ export class KnowledgeGraphSystem {
 
     private hoverRingRenderer: HoverRingRenderer;
 
-    private hasActiveHover = false;
+    private hasActiveRing = false;
 
     constructor(private graph: KnowledgeGraph) {
         this.layout = new ForceDirectedLayout(graph);
@@ -50,6 +90,7 @@ export class KnowledgeGraphSystem {
 
         this.graph.nodes.forEach((node, index) => {
             this.nodeIndexById.set(node.id, index);
+            this.adjacency.set(node.id, []);
         });
 
         // Nodes
@@ -64,11 +105,30 @@ export class KnowledgeGraphSystem {
 
         this.nodeGeometry.setAttribute('aHover', this.hoverAttribute);
 
+        this.selectedAttribute = new THREE.InstancedBufferAttribute(new Float32Array(graph.nodes.length), 1);
+        this.selectedAttribute.setUsage(THREE.DynamicDrawUsage);
+        this.nodeGeometry.setAttribute('aSelected', this.selectedAttribute);
+
+        this.connectedNodes = new ConnectionTransition(
+            new THREE.InstancedBufferAttribute(new Float32Array(graph.nodes.length), 1),
+            1,
+        );
+        this.nodeGeometry.setAttribute('aConnected', this.connectedNodes.attribute);
+
+        const selection = VISUAL_CONFIG.interaction.selection;
         this.nodeMaterial = new THREE.ShaderMaterial({
             vertexShader: knowledgeNodeVertexShader,
             fragmentShader: knowledgeNodeFragmentShader,
 
             uniforms: {
+                uTime: { value: 0 },
+                uSelectionEmission: { value: selection.emissionIntensity },
+                uSelectionGlow: { value: selection.glowIntensity },
+                uPulseSpeed: { value: selection.pulseSpeed },
+                uPulseIntensity: { value: selection.pulseIntensity },
+                uFocus: this.focus,
+                uDim: { value: VISUAL_CONFIG.interaction.focus.nodeDim },
+                uConnectedBrightness: { value: VISUAL_CONFIG.interaction.focus.nodeBrightness },
                 uCoreRadius: {
                     value: VISUAL_CONFIG.knowledge.nodes.coreRadius,
                 },
@@ -113,7 +173,7 @@ export class KnowledgeGraphSystem {
         this.group.add(this.nodeMesh);
 
         // Hover rings
-        this.hoverRingRenderer = new HoverRingRenderer(this.graph.nodes, this.hoverAttribute);
+        this.hoverRingRenderer = new HoverRingRenderer(this.graph.nodes, this.hoverAttribute, this.selectedAttribute);
 
         this.group.add(this.hoverRingRenderer.mesh);
 
@@ -143,6 +203,11 @@ export class KnowledgeGraphSystem {
 
             if (!source || !target) {
                 throw new Error(`Invalid knowledge edge: ${edge.source} -> ${edge.target}`);
+            }
+
+            this.adjacency.get(edge.source)!.push({ neighbor: this.nodeIndexById.get(edge.target)!, edge: index });
+            if (edge.source !== edge.target) {
+                this.adjacency.get(edge.target)!.push({ neighbor: this.nodeIndexById.get(edge.source)!, edge: index });
             }
 
             const sourceColor = new THREE.Color(VISUAL_CONFIG.categories[source.category]);
@@ -190,12 +255,21 @@ export class KnowledgeGraphSystem {
 
         this.edgeGeometry.setAttribute('aHover', this.edgeHoverAttribute);
 
+        this.connectedEdges = new ConnectionTransition(
+            new THREE.BufferAttribute(new Float32Array(edgeCount * 2), 1),
+            2,
+        );
+        this.edgeGeometry.setAttribute('aConnected', this.connectedEdges.attribute);
+
         // Edge material
         this.edgeMaterial = new THREE.ShaderMaterial({
             vertexShader: knowledgeEdgeVertexShader,
             fragmentShader: knowledgeEdgeFragmentShader,
 
             uniforms: {
+                uFocus: this.focus,
+                uDim: { value: VISUAL_CONFIG.interaction.focus.edgeDim },
+                uConnectedBrightness: { value: VISUAL_CONFIG.interaction.focus.edgeBrightness },
                 uMinOpacity: {
                     value: VISUAL_CONFIG.knowledge.edges.minOpacity,
                 },
@@ -261,7 +335,9 @@ export class KnowledgeGraphSystem {
 
             const hoverScale = THREE.MathUtils.lerp(1, VISUAL_CONFIG.interaction.hover.scaleMultiplier, hover);
 
-            const size = baseScale * hoverScale;
+            const selected = this.selectedAttribute.getX(index);
+            const selectionScale = THREE.MathUtils.lerp(1, VISUAL_CONFIG.interaction.selection.scale, selected);
+            const size = baseScale * Math.max(hoverScale, selectionScale);
 
             this.dummy.position.copy(position);
             this.dummy.scale.setScalar(size);
@@ -269,7 +345,7 @@ export class KnowledgeGraphSystem {
 
             this.nodeMesh.setMatrixAt(index, this.dummy.matrix);
 
-            if (this.hasActiveHover) {
+            if (hover > 0 || selected > 0) {
                 this.hoverRingRenderer.setMatrixAt(index, this.dummy.matrix);
             }
         });
@@ -277,10 +353,18 @@ export class KnowledgeGraphSystem {
         this.nodeMesh.instanceMatrix.needsUpdate = true;
     }
 
-    private updateHover(delta: number): void {
+    private updateInteraction(delta: number): void {
         let needsUpdate = false;
 
-        this.hasActiveHover = false;
+        const step = THREE.MathUtils.damp(0, 1, VISUAL_CONFIG.interaction.selection.transitionSpeed, delta);
+        const focusTarget = this.selectedNodeId === null ? 0 : 1;
+        const focus = THREE.MathUtils.lerp(this.focus.value, focusTarget, step);
+        this.focus.value = Math.abs(focus - focusTarget) < 0.0001 ? focusTarget : focus;
+        this.connectedNodes.update(step);
+        this.connectedEdges.update(step);
+
+        let selectionChanged = false;
+        this.hasActiveRing = false;
 
         this.graph.nodes.forEach((node, index) => {
             const target = node.id === this.hoveredNodeId ? 1 : 0;
@@ -295,8 +379,16 @@ export class KnowledgeGraphSystem {
 
             this.hoverValues[index] = next;
 
-            if (next > 0) {
-                this.hasActiveHover = true;
+            const selected = this.selectedAttribute.getX(index);
+            const goal = node.id === this.selectedNodeId ? 1 : 0;
+            if (selected !== goal) {
+                const value = THREE.MathUtils.lerp(selected, goal, step);
+                this.selectedAttribute.setX(index, Math.abs(value - goal) < 0.0001 ? goal : value);
+                selectionChanged = true;
+            }
+
+            if (next > 0 || this.selectedAttribute.getX(index) > 0) {
+                this.hasActiveRing = true;
             }
 
             if (this.hoverValues[index] !== current) {
@@ -306,6 +398,10 @@ export class KnowledgeGraphSystem {
 
         if (needsUpdate) {
             this.hoverAttribute.needsUpdate = true;
+            this.updateEdgeHover();
+        }
+        if (selectionChanged) {
+            this.selectedAttribute.needsUpdate = true;
         }
     }
 
@@ -381,7 +477,18 @@ export class KnowledgeGraphSystem {
             return;
         }
 
-        this.selectedNodeId = nodeId;
+        this.setNeighborhood(this.selectedNodeId, 0);
+        this.selectedNodeId = nodeId !== null && this.adjacency.has(nodeId) ? nodeId : null;
+        this.setNeighborhood(this.selectedNodeId, 1);
+    }
+
+    private setNeighborhood(id: string | null, target: 0 | 1): void {
+        if (id === null) return;
+        const selected = this.nodeIndexById.get(id);
+        this.adjacency.get(id)?.forEach(({ neighbor, edge }) => {
+            if (neighbor !== selected) this.connectedNodes.set(neighbor, target);
+            this.connectedEdges.set(edge, target);
+        });
     }
 
     updateWorldMatrices(): void {
@@ -419,13 +526,13 @@ export class KnowledgeGraphSystem {
 
         this.layout.update(delta);
 
-        this.updateHover(delta);
-        this.updateEdgeHover();
+        this.updateInteraction(delta);
+        this.nodeMaterial.uniforms.uTime!.value = this.elapsedTime;
 
         this.updateNodes();
         this.updateEdges();
 
-        this.hoverRingRenderer.update(this.elapsedTime, this.hasActiveHover);
+        this.hoverRingRenderer.update(this.elapsedTime, this.hasActiveRing);
 
         this.group.rotation.y += delta * VISUAL_CONFIG.knowledge.rotationSpeed;
     }
@@ -443,6 +550,7 @@ export class KnowledgeGraphSystem {
         this.edgeGeometry.dispose();
         this.edgeMaterial.dispose();
 
+        this.adjacency.clear();
         this.nodeIndexById.clear();
 
         this.group.clear();

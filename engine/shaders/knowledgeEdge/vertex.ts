@@ -3,6 +3,8 @@ export const knowledgeEdgeVertexShader = /* glsl */ `
     attribute float aProgress;
     attribute float aPhase;
     attribute float aHover;
+    attribute float aConnected;
+    varying float vConnected;
 
     varying vec3 vColor;
     varying float vWeight;
@@ -16,6 +18,7 @@ export const knowledgeEdgeVertexShader = /* glsl */ `
         vProgress = aProgress;
         vPhase = aPhase;
         vHover = aHover;
+        vConnected = aConnected;
 
         gl_Position =
             projectionMatrix *

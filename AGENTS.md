@@ -934,14 +934,15 @@ target.z
 
 ### Implemented attributes
 
-| Attribute | Purpose                           |
-| --------- | --------------------------------- |
-| position  | Dynamic endpoint positions        |
-| color     | Source and target category colors |
-| aWeight   | Relationship importance           |
-| aProgress | Position along the edge           |
-| aPhase    | Individual animation phase        |
-| aHover    | Interaction highlighting          |
+| Attribute  | Purpose                           |
+| ---------- | --------------------------------- |
+| position   | Dynamic endpoint positions        |
+| color      | Source and target category colors |
+| aWeight    | Relationship importance           |
+| aProgress  | Position along the edge           |
+| aPhase     | Individual animation phase        |
+| aHover     | Pointer highlighting              |
+| aConnected | Selected node incident edge       |
 
 Edges support:
 
@@ -964,7 +965,7 @@ Current edge interaction is derived from endpoint hover values:
 const hover = Math.max(sourceHover, targetHover);
 ```
 
-Selection-based relationship highlighting is a planned feature.
+Both endpoints receive the same aConnected value for edges incident to the selected node. The fragment shader scales the entire energy pulse and line together.
 
 Keep hover and selection behavior independently controllable.
 
@@ -1246,6 +1247,12 @@ if (Math.abs(next - target) < 0.0001) {
 
 Only mark interaction buffers as requiring updates when their values change.
 
+### Connected nodes and edges
+
+KnowledgeGraphSystem builds a bidirectional adjacency index from valid edges in O(V + E) time and space. Selection changes visit only the previous and next adjacency lists. Rebuild the index if graph topology changes.
+
+ConnectionTransition tracks changing indices and marks their buffer ranges for upload. Nodes use one aConnected value per instance and edges use two matching vertex values. The shared uFocus uniform fades unrelated elements without updating their attributes. All three channels use the same selection damping so a node can switch roles smoothly. Hover temporarily restores background visibility under the pointer. Tune linear brightness in VISUAL_CONFIG.interaction.focus.
+
 ---
 
 ## 19. HoverRingRenderer
@@ -1312,7 +1319,7 @@ Avoid creating additional meshes for each selected or hovered node.
 
 ## 20. Persistent selection effects
 
-Current milestone:
+Implemented milestone:
 
 ```text
 v0.5.3 — Persistent Selection & Shader Animation
@@ -1340,7 +1347,7 @@ selection: {
 }
 ```
 
-Planned and prepared implementation includes:
+Implemented effects:
 
 - Independent `aSelected` attribute.
 - Smooth selection interpolation.
@@ -1364,9 +1371,7 @@ The additional selection ring should be generated inside the existing hover ring
 
 Avoid introducing an extra selection mesh or additional draw call for this effect.
 
-The implementation has been prepared, but its final integration and visual behavior still require confirmation in the local application.
-
-Inspect the repository to determine whether the prepared shader changes have already been applied.
+The ring mesh shares both interaction attributes with the node mesh. Inactive instances are clipped in the vertex shader.
 
 ---
 
@@ -1704,7 +1709,7 @@ Avoid premature architectural complexity.
 
 ### Current milestone
 
-#### v0.5.3 — Node Selection
+#### v0.5.3 — Persistent Selection & Shader Animation
 
 Completed and user-tested:
 
@@ -1719,25 +1724,18 @@ Completed and user-tested:
 - [x] Interaction event cleanup.
 - [x] Selection configuration.
 - [x] KnowledgeGraphSystem selection setter.
+- [x] Selection forwarding, damped aSelected, scale and breathing glow.
+- [x] Persistent ring and rotating arcs with independent hover.
+- [x] Chrome WebGL interaction check and production build.
 
-Prepared for integration or awaiting final verification:
+#### v0.5.4 — Connected Nodes Highlighting
 
-- [ ] Verify UniverseEngine selection forwarding.
-- [ ] Verify per-instance aSelected attribute.
-- [ ] Verify selection interpolation.
-- [ ] Verify persistent holographic ring.
-- [ ] Verify additional selection arcs.
-- [ ] Verify selection glow and emission.
-- [ ] Verify breathing animation.
-- [ ] Verify simultaneous hover and selection.
-- [ ] Verify shader compilation in WebGL.
-- [ ] Verify final visual appearance.
-- [ ] Complete milestone commit.
-- [ ] Consider v0.5.3 release tag.
+- [x] Highlight direct neighbors and incident edges while preserving independent hover.
+- [x] Fade unrelated nodes and edges and restore them on deselection.
+- [x] Verify all nine neighborhoods, both edge endpoints and clearing in headless Chrome.
+- [x] Production build and standalone TypeScript check.
 
-Do not assume that prepared code has already been integrated into the local repository.
-
-Check the actual implementation before continuing.
+Large-graph GPU performance remains unmeasured. Nuxt typecheck requires a Vue checker missing from the current dependencies. Use standalone TypeScript checks for engine code until resolved.
 
 ---
 
@@ -1746,42 +1744,6 @@ Check the actual implementation before continuing.
 The roadmap represents the intended development direction.
 
 Exact implementation details and milestone numbering may evolve.
-
-### v0.5.4 — Connected Nodes Highlighting
-
-Next planned milestone after selection verification.
-
-Goals:
-
-- Build efficient node adjacency lookup.
-- Identify direct neighbors of the selected node.
-- Highlight directly connected nodes.
-- Highlight related edges.
-- Dim unrelated knowledge nodes.
-- Dim unrelated edges.
-- Preserve visible graph context.
-- Introduce smooth focus transitions.
-- Restore normal visibility after deselection.
-- Preserve independent hover feedback.
-
-Potential implementation:
-
-```typescript
-Map<string, Set<string>>;
-```
-
-Potential GPU attributes:
-
-```glsl
-attribute float aConnected;
-attribute float aFocus;
-```
-
-Evaluate the actual implementation before deciding the final attribute structure.
-
-Avoid introducing expensive graph traversal inside every animation frame.
-
-Recalculate relationship membership when selection or graph topology changes.
 
 ### v0.5.5 — Floating Node Labels
 
@@ -2189,16 +2151,13 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Complete and verify v0.5.3 — Persistent Selection & Shader Animation.**
+**Implement v0.5.5 — Floating Node Labels.**
 
 After successful verification:
 
-1. Finalize the selection milestone.
-2. Implement connected node highlighting.
-3. Implement floating knowledge labels.
-4. Implement cinematic camera navigation.
-5. Introduce contextual knowledge information.
-6. Introduce search and real-world knowledge integration.
+1. Implement cinematic camera navigation.
+2. Introduce contextual knowledge information.
+3. Introduce search and real-world knowledge integration.
 
 Preserve the existing rendering architecture throughout these milestones.
 

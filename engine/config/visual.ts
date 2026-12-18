@@ -88,6 +88,13 @@ export const VISUAL_CONFIG = {
             pulseIntensity: 0.25,
         },
 
+        focus: {
+            nodeDim: 0.22,
+            edgeDim: 0.13,
+            nodeBrightness: 1.45,
+            edgeBrightness: 2.25,
+        },
+
         selection: {
             scale: 1.45,
             transitionSpeed: 6.0,
