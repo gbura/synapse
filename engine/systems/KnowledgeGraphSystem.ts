@@ -28,8 +28,14 @@ export class KnowledgeGraphSystem {
 
     private elapsedTime = 0;
 
+    private hoveredNodeId: string | null = null;
+
+    private hoverValues: Float32Array;
+
     constructor(private graph: KnowledgeGraph) {
         this.layout = new ForceDirectedLayout(graph);
+
+        this.hoverValues = new Float32Array(this.graph.nodes.length);
 
         // Nodes
         this.nodeGeometry = new THREE.PlaneGeometry(
@@ -194,9 +200,15 @@ export class KnowledgeGraphSystem {
                 return;
             }
 
-            const size =
+            const baseScale =
                 VISUAL_CONFIG.knowledge.nodes.minScale +
                 node.importance * VISUAL_CONFIG.knowledge.nodes.importanceScale;
+
+            const hover = this.hoverValues[index] ?? 0;
+
+            const hoverScale = THREE.MathUtils.lerp(1, VISUAL_CONFIG.interaction.hover.scaleMultiplier, hover);
+
+            const size = baseScale * hoverScale;
 
             this.dummy.position.copy(position);
             this.dummy.scale.setScalar(size);
@@ -206,6 +218,21 @@ export class KnowledgeGraphSystem {
         });
 
         this.nodeMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    private updateHover(delta: number): void {
+        this.graph.nodes.forEach((node, index) => {
+            const target = node.id === this.hoveredNodeId ? 1 : 0;
+
+            const current = this.hoverValues[index] ?? 0;
+
+            this.hoverValues[index] = THREE.MathUtils.damp(
+                current,
+                target,
+                VISUAL_CONFIG.interaction.hover.damping,
+                delta,
+            );
+        });
     }
 
     private updateEdges() {
@@ -231,6 +258,10 @@ export class KnowledgeGraphSystem {
 
     getNodes(): readonly KnowledgeNode[] {
         return this.graph.nodes;
+    }
+
+    setHoveredNode(nodeId: string | null): void {
+        this.hoveredNodeId = nodeId;
     }
 
     updateWorldMatrices(): void {
@@ -267,6 +298,8 @@ export class KnowledgeGraphSystem {
         this.edgeMaterial.uniforms.uTime!.value = this.elapsedTime;
 
         this.layout.update(delta);
+
+        this.updateHover(delta);
 
         this.updateNodes();
         this.updateEdges();

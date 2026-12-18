@@ -58,6 +58,11 @@ export const VISUAL_CONFIG = {
 
     interaction: {
         pickingRadiusFactor: 0.55,
+
+        hover: {
+            scaleMultiplier: 1.45,
+            damping: 10.0,
+        },
     },
 
     neural: {

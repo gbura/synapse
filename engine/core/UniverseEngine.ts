@@ -120,6 +120,10 @@ export class UniverseEngine {
 
             this.nodePicking.update();
 
+            const hoveredNode = this.nodePicking.getHoveredNode();
+
+            this.knowledgeGraphSystem.setHoveredNode(hoveredNode?.id ?? null);
+
             this.composer.render(delta);
         };
 
