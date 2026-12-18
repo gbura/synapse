@@ -32,6 +32,8 @@ export class KnowledgeGraphSystem {
 
     private edgePositionAttribute: THREE.BufferAttribute;
 
+    private elapsedTime = 0;
+
     constructor(private graph: KnowledgeGraph) {
         this.layout = new ForceDirectedLayout(graph);
 
@@ -83,6 +85,7 @@ export class KnowledgeGraphSystem {
         const edgeColors = new Float32Array(edgeCount * 6);
         const edgeWeights = new Float32Array(edgeCount * 2);
         const edgeProgress = new Float32Array(edgeCount * 2);
+        const edgePhases = new Float32Array(edgeCount * 2);
 
         // Node lookup
         const nodesById = new Map(this.graph.nodes.map((node) => [node.id, node]));
@@ -111,6 +114,11 @@ export class KnowledgeGraphSystem {
 
             edgeProgress[attributeOffset] = 0;
             edgeProgress[attributeOffset + 1] = 1;
+
+            const phase = (index * 0.61803398875) % 1;
+
+            edgePhases[attributeOffset] = phase;
+            edgePhases[attributeOffset + 1] = phase;
         });
 
         // Edge geometry
@@ -128,6 +136,8 @@ export class KnowledgeGraphSystem {
 
         this.edgeGeometry.setAttribute('aProgress', new THREE.BufferAttribute(edgeProgress, 1));
 
+        this.edgeGeometry.setAttribute('aPhase', new THREE.BufferAttribute(edgePhases, 1));
+
         // Edge material
         this.edgeMaterial = new THREE.ShaderMaterial({
             vertexShader: knowledgeEdgeVertexShader,
@@ -137,6 +147,11 @@ export class KnowledgeGraphSystem {
                 uMinOpacity: { value: 0.15 },
                 uMaxOpacity: { value: 0.85 },
                 uIntensity: { value: 1.2 },
+
+                uTime: { value: 0 },
+                uFlowSpeed: { value: 0.25 },
+                uPulseWidth: { value: 0.07 },
+                uPulseIntensity: { value: 3.0 },
             },
 
             vertexColors: true,
@@ -195,6 +210,10 @@ export class KnowledgeGraphSystem {
     }
 
     update(delta: number) {
+        this.elapsedTime += delta;
+
+        this.edgeMaterial.uniforms.uTime!.value = this.elapsedTime;
+
         this.layout.update(delta);
 
         this.updateNodes();
