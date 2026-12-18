@@ -4,8 +4,15 @@ import { ParticleSystem } from '../systems/ParticleSystem';
 import { NeuralStructureSystem } from '../systems/NeuralStructureSystem';
 import { KnowledgeGraphSystem } from '../systems/KnowledgeGraphSystem';
 import { knowledgeGraph } from '../../data/knowledgeGraph';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const SCENE_BACKGROUND_COLOR = '#020308';
+const BLOOM_STRENGTH = 0.8;
+const BLOOM_RADIUS = 0.4;
+const BLOOM_THRESHOLD = 0.65;
 
 export class UniverseEngine {
     private scene: THREE.Scene;
@@ -18,6 +25,11 @@ export class UniverseEngine {
     private particleSystem: ParticleSystem;
     private neuralStructureSystem: NeuralStructureSystem;
     private knowledgeGraphSystem: KnowledgeGraphSystem;
+
+    private composer: EffectComposer;
+    private renderPass: RenderPass;
+    private bloomPass: UnrealBloomPass;
+    private outputPass: OutputPass;
 
     constructor(private container: HTMLElement) {
         const width = container.clientWidth;
@@ -47,7 +59,27 @@ export class UniverseEngine {
 
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.0;
+
         container.appendChild(this.renderer.domElement);
+
+        this.composer = new EffectComposer(this.renderer);
+
+        this.renderPass = new RenderPass(this.scene, this.camera);
+
+        this.bloomPass = new UnrealBloomPass(
+            new THREE.Vector2(width, height),
+            BLOOM_STRENGTH,
+            BLOOM_RADIUS,
+            BLOOM_THRESHOLD,
+        );
+
+        this.outputPass = new OutputPass();
+
+        this.composer.addPass(this.renderPass);
+        this.composer.addPass(this.bloomPass);
+        this.composer.addPass(this.outputPass);
 
         // Camera controls
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -86,7 +118,7 @@ export class UniverseEngine {
 
             this.controls.update();
 
-            this.renderer.render(this.scene, this.camera);
+            this.composer.render(delta);
         };
 
         animate();
@@ -104,6 +136,7 @@ export class UniverseEngine {
         this.camera.updateProjectionMatrix();
 
         this.renderer.setSize(width, height);
+        this.composer.setSize(width, height);
     }
 
     dispose() {
@@ -123,6 +156,12 @@ export class UniverseEngine {
 
         this.scene.remove(this.knowledgeGraphSystem.group);
         this.knowledgeGraphSystem.dispose();
+
+        this.renderPass.dispose();
+        this.bloomPass.dispose();
+        this.outputPass.dispose();
+
+        this.composer.dispose();
 
         this.renderer.dispose();
         this.renderer.domElement.remove();
