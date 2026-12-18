@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.3-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.4.0-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -23,42 +23,60 @@ What if exploring knowledge felt less like navigating a list of search results a
 
 **SYNAPSE** is a personal exploration of that question. Its long-term vision is to represent topics as spatial nodes, relationships as connections, and related fields as constellations of ideas. Instead of treating knowledge as isolated pages, SYNAPSE aims to make its structure visible, interactive, and discoverable.
 
-The project currently focuses on the **visual foundation**: a real-time 3D environment, procedural particle fields, and branching neural structures. The semantic knowledge graph and its interactions are the next development milestones - not completed features.
+The project has evolved from a procedural 3D environment into a working **spatial knowledge graph**, combining a force-directed layout, category-based clusters, custom GPU shaders, and animated connections within a neural-inspired universe.
+
+The current graph uses predefined knowledge data. Direct topic interactions, search, and integration with external knowledge sources are upcoming milestones.
 
 ## Current preview
 
-<!-- <details>
-  <summary>View SYNAPSE preview</summary> -->
+<img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.4 — glowing knowledge nodes, animated connections, spiral particle galaxy, and neural structures" width="100%">
 
-  <img src="./public/preview/synapse-preview.png" alt="Preview of SYNAPSE interactive 3D scene" width="100%">
-<!-- </details> -->
+## What works today — v0.4.0
 
-## What works today - v0.3
+### Universe foundation
 
-- **Real-time 3D scene** with a perspective camera, renderer, and orbit-based navigation.
-- **Procedural particle field** containing approximately 15,000 particles, rendered using `THREE.Points` and `BufferGeometry`.
-- **Neural structure generation** with curved branches created from `THREE.CatmullRomCurve3` and rendered as line segments.
+- **Real-time 3D scene** with a perspective camera, WebGL renderer, and orbit-based navigation.
+- **Procedural spiral galaxy** containing approximately 15,000 particles, rendered using `THREE.Points` and `BufferGeometry`, with radial brightness attenuation.
+- **Organic neural structures** with curved branches generated using `THREE.CatmullRomCurve3` and rendered as line segments.
 - **Animation loop** using the modern `THREE.Timer` API.
 - **Responsive canvas** with resize handling and lifecycle-aware resource cleanup.
-- **Modular rendering systems**, keeping scene orchestration separate from individual visual effects.
 
-The current version is a **visual prototype**, not yet a searchable or interactive knowledge database.
+### Knowledge graph
+
+- **Typed knowledge data model** representing topics, categories, importance, relationships, and connection weights.
+- **Force-directed layout** combining repulsion, attraction, centering, and category-based forces.
+- **Category clustering** with distinct intra-category and inter-category spring lengths.
+- **Importance-based node scaling** and category-specific colors.
+- **Dynamic graph geometry** that follows the evolving layout simulation.
+
+### Rendering and visual effects
+
+- **Instanced node rendering** using `THREE.InstancedMesh` and custom GLSL shaders.
+- **GPU billboarding** with camera-facing nodes, luminous cores, and procedural glow.
+- **Weighted gradient edges** interpolating colors between connected topics and varying opacity according to relationship strength.
+- **GPU-driven energy flow** with animated light pulses, per-edge phase offsets, and time-based shader uniforms.
+- **HDR emission and post-processing** using `EffectComposer`, `RenderPass`, `UnrealBloomPass`, and `OutputPass`.
+- **Centralized visual configuration** for scene appearance, colors, particles, glow, bloom, and animation parameters.
+
+The current version is a **working visual knowledge graph prototype**, not yet a searchable knowledge database. Energy pulses are a visual representation of connections, not a simulation of actual information transfer.
 
 ## Technology stack
 
-| Layer              | Technology         | Role                                              |
-| ------------------ | ------------------ | ------------------------------------------------- |
-| Application        | **Nuxt 4**         | Application structure and development environment |
-| UI                 | **Vue 3.5+**       | Component lifecycle and interface integration     |
-| Language           | **TypeScript**     | Typed application and rendering code              |
-| 3D rendering       | **Three.js**       | Scene, geometry, materials, camera, and animation |
-| Styling            | **Tailwind CSS 4** | UI styling                                        |
-| Animation          | **GSAP**           | Planned interface and transition animations       |
-| Package management | **pnpm**           | Dependency management                             |
+| Layer              | Technology          | Role                                                   |
+| ------------------ | ------------------- | ------------------------------------------------------ |
+| Application        | **Nuxt 4**          | Application structure and development environment      |
+| UI                 | **Vue 3.5+**        | Component lifecycle and interface integration          |
+| Language           | **TypeScript**      | Typed application, graph, and rendering code           |
+| 3D rendering       | **Three.js**        | Scene, geometry, materials, camera, and animation      |
+| Shaders            | **GLSL**            | Custom node rendering, edge gradients, and energy flow |
+| Post-processing    | **Three.js addons** | HDR bloom and final output processing                  |
+| Styling            | **Tailwind CSS 4**  | UI styling                                             |
+| Animation          | **GSAP**            | Planned camera transitions and interface animations    |
+| Package management | **pnpm**            | Dependency management                                  |
 
 ## Architecture
 
-SYNAPSE separates the application interface from the 3D engine and divides rendering into independent systems.
+SYNAPSE separates the application interface from the 3D engine, graph layout, rendering systems, shaders, and visual configuration.
 
 ```text
 synapse/
@@ -70,45 +88,124 @@ synapse/
 │   │   └── index.vue
 │   └── assets/
 ├── engine/
+│   ├── config/
+│   │   └── visual.ts
 │   ├── core/
 │   │   └── UniverseEngine.ts
+│   ├── layouts/
+│   │   └── ForceDirectedLayout.ts
+│   ├── shaders/
+│   │   ├── knowledgeNode/
+│   │   │   ├── vertex.ts
+│   │   │   └── fragment.ts
+│   │   └── knowledgeEdge/
+│   │       ├── vertex.ts
+│   │       └── fragment.ts
 │   └── systems/
 │       ├── ParticleSystem.ts
-│       └── NeuralStructureSystem.ts
+│       ├── NeuralStructureSystem.ts
+│       └── KnowledgeGraphSystem.ts
+├── types/
+│   └── knowledge.ts
+├── public/
+│   └── preview/
+│       └── synapse-preview.png
 ├── nuxt.config.ts
 └── package.json
 ```
 
-**`UniverseCanvas.client.vue`** provides the browser-side integration point. **`UniverseEngine`** manages the Three.js scene, camera, renderer, controls, animation loop, resizing, and teardown. Individual systems own their geometry, materials, and visual behavior.
+### Core responsibilities
 
-This structure is designed to support future additions - such as semantic nodes, graph edges, selection, and visual effects - without turning the main rendering loop into one large component.
+| Module                      | Responsibility                                                               |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `UniverseCanvas.client.vue` | Browser-side integration, canvas lifecycle, and resize observation           |
+| `UniverseEngine`            | Scene orchestration, camera, controls, timing, post-processing, and teardown |
+| `ParticleSystem`            | Procedural galaxy generation and animation                                   |
+| `NeuralStructureSystem`     | Organic branching structures and decorative neural environment               |
+| `KnowledgeGraphSystem`      | Instanced nodes, dynamic edges, shader uniforms, and graph rendering         |
+| `ForceDirectedLayout`       | Spatial layout simulation and category clustering                            |
+| `knowledgeNode` shaders     | GPU billboarding, node cores, glow, and emission                             |
+| `knowledgeEdge` shaders     | Color gradients, weighted opacity, and animated energy pulses                |
+| `VISUAL_CONFIG`             | Centralized default visual parameters                                        |
+
+### Rendering pipeline
+
+```mermaid
+flowchart TD
+    A[UniverseCanvas.client.vue] --> B[UniverseEngine]
+    B --> C[ParticleSystem]
+    B --> D[NeuralStructureSystem]
+    B --> E[KnowledgeGraphSystem]
+    E --> F[ForceDirectedLayout]
+    E --> G[Node and edge shaders]
+    C --> H[Three.js Scene]
+    D --> H
+    E --> H
+    H --> I[RenderPass]
+    I --> J[UnrealBloomPass]
+    J --> K[OutputPass]
+    K --> L[Canvas]
+```
 
 ### Rendering decisions
 
-**Buffer-based rendering.** Particle positions and neural line segments are stored in buffer geometry rather than represented by thousands of independent scene objects.
+**Buffer-based rendering.** Particle positions, neural line segments, and graph edges are stored in buffer geometry rather than represented by thousands of independent scene objects.
 
-**Shared resources.** Geometry and materials are reused where appropriate to reduce unnecessary allocations.
+**Instanced rendering.** Knowledge nodes share geometry and material while maintaining individual positions, scales, and colors.
 
-**Explicit cleanup.** Rendering systems dispose of GPU-related resources and the engine releases controls and renderer resources when the canvas is unmounted.
+**GPU-driven visual effects.** Custom shaders calculate billboard orientation, glow, gradients, and energy pulses without creating separate scene objects for each effect.
+
+**Static and dynamic attributes.** Edge positions are updated as the layout evolves, while colors, weights, progress values, and phase offsets are initialized once for the current graph.
+
+**Separation of layout and rendering.** The force-directed simulation determines spatial positions independently of the visual representation of nodes and edges.
+
+**Centralized visual configuration.** Visual defaults are kept separate from rendering logic, making experimentation and future customization easier.
+
+**Explicit cleanup.** Rendering systems dispose of their GPU-related resources, and the engine releases controls, post-processing resources, and renderer resources during teardown.
 
 **Client-only canvas.** The WebGL environment is initialized in a Nuxt client component, respecting the boundary between server rendering and browser APIs.
 
-These choices establish a foundation for scaling the scene, although performance benchmarks and profiling are still future work.
+These choices establish a foundation for scaling the scene. Large-graph benchmarks and detailed performance profiling remain future work.
 
 ## Roadmap
 
-| Milestone  | Focus                                                                                    | Status      |
-| ---------- | ---------------------------------------------------------------------------------------- | ----------- |
-| **v0.1**   | Three.js engine, camera, controls, lifecycle                                             | Complete    |
-| **v0.2**   | Procedural particle universe                                                             | Complete    |
-| **v0.3**   | Organic neural structures                                                                | Complete    |
-| **v0.4**   | Semantic knowledge nodes, relationships, and clusters                                    | Planned     |
-| **v0.5**   | Hover, selection, and topic detail interactions                                          | Planned     |
-| **Future** | External knowledge sources, richer exploration, visual polish, and performance profiling | Exploration |
+| Milestone  | Focus                                                                       | Status      |
+| ---------- | --------------------------------------------------------------------------- | ----------- |
+| **v0.1**   | Three.js engine, camera, controls, lifecycle                                | Complete    |
+| **v0.2**   | Procedural particle universe                                                | Complete    |
+| **v0.3**   | Organic neural structures                                                   | Complete    |
+| **v0.4**   | Knowledge graph, spatial layout, clustering, shaders, and visual polish     | Complete    |
+| **v0.5**   | Interaction system and knowledge exploration                                | Next        |
+| **v0.6**   | External knowledge sources and data integration                             | Planned     |
+| **Future** | Larger graphs, richer exploration, accessibility, and performance profiling | Exploration |
+
+### v0.4 — Knowledge Graph
+
+- [x] v0.4.1 — Knowledge Data Model
+- [x] v0.4.2 — Graph Renderer
+- [x] v0.4.3 — Engine Integration
+- [x] v0.4.4 — Force Directed Layout
+- [x] v0.4.5 — Category Clusters
+- [x] v0.4.6 — Visual Polish
+    - [x] Node Shader & Glow
+    - [x] Bloom & Post-processing
+    - [x] Edge Styling
+    - [x] Energy Flow
+    - [x] Visual Tuning
+
+### v0.5 — Interaction System
+
+- [ ] v0.5.1 — Node Picking: detect nodes under the pointer, accounting for GPU billboarding.
+- [ ] v0.5.2 — Hover State: visual feedback and cursor changes.
+- [ ] v0.5.3 — Node Selection: select topics and highlight connected nodes.
+- [ ] v0.5.4 — Camera Navigation: smooth camera transitions using GSAP.
+- [ ] v0.5.5 — Node Labels: spatial topic labels.
+- [ ] v0.5.6 — Knowledge Panel: contextual topic information integrated with Vue.
+- [ ] v0.5.7 — Graph Exploration: search, category filtering, and relationship navigation.
 
 ### Long-term direction
 
-The goal is to evolve from a procedural visual environment into an exploratory interface where users can:
+The goal is to evolve into an exploratory interface where users can:
 
 1. Discover subjects through spatial navigation.
 2. Follow meaningful connections between ideas.
@@ -142,20 +239,6 @@ pnpm build
 pnpm preview
 ```
 
-## What I'm learning and exploring
-
-SYNAPSE is also a hands-on engineering project focused on understanding the rendering pipeline rather than treating 3D as a black box.
-
-Areas of particular interest include:
-
-- Procedural geometry and vector mathematics
-- GPU-friendly rendering with buffer attributes
-- Scene organization and resource lifecycles
-- Recursive and branching structures
-- Graph data modeling and spatial visualization
-- Interaction design for complex information spaces
-- Performance trade-offs as visual complexity grows
-
 ## Project philosophy
 
 **Build the foundation, understand the trade-offs, then scale.**
@@ -164,12 +247,18 @@ The project is developed incrementally: each milestone introduces a small set of
 
 ## Status
 
-SYNAPSE is an **independent project in active development**. APIs, visual language, and architecture may evolve as new milestones are implemented.
+SYNAPSE is an **independent project in active development**.
+
+**Current milestone:** v0.4.0 — Knowledge Graph & Visual Polish.
+
+**Next milestone:** v0.5 — Interaction System.
+
+APIs, visual language, and architecture may evolve as new milestones are implemented.
 
 ---
 
 <div align="center">
 
-**SYNAPSE - connecting ideas in three dimensions.**
+**SYNAPSE — connecting ideas in three dimensions.**
 
 </div>
