@@ -70,6 +70,23 @@ export const VISUAL_CONFIG = {
             edgeOpacityBoost: 0.35,
             edgePulseBoost: 2.0,
         },
+
+        ring: {
+            planeSize: 8.0,
+
+            innerRadius: 0.55,
+            outerRadius: 0.72,
+
+            thickness: 0.012,
+
+            rotationSpeed: 0.55,
+            intensity: 1.2,
+
+            tickCount: 48,
+
+            pulseSpeed: 0.5,
+            pulseIntensity: 0.25,
+        },
     },
 
     neural: {

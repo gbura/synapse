@@ -45,16 +45,16 @@ export class NodePicking {
         this.setHoveredNode(null);
     };
 
-    private updatePointer(): boolean {
+    private updatePointer(clientX: number = this.clientX, clientY: number = this.clientY): boolean {
         const rect = this.canvas.getBoundingClientRect();
 
         if (rect.width === 0 || rect.height === 0) {
             return false;
         }
 
-        this.pointer.x = ((this.clientX - rect.left) / rect.width) * 2 - 1;
+        this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
 
-        this.pointer.y = -((this.clientY - rect.top) / rect.height) * 2 + 1;
+        this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
 
         return Math.abs(this.pointer.x) <= 1 && Math.abs(this.pointer.y) <= 1;
     }
@@ -125,17 +125,18 @@ export class NodePicking {
         this.hoveredNode = node;
 
         this.canvas.style.cursor = node ? 'pointer' : '';
-
-        // Temporary debug output
-        if (node) {
-            console.log('[SYNAPSE] Hovered node:', node);
-        } else {
-            console.log('[SYNAPSE] Hover cleared');
-        }
     }
 
     getHoveredNode(): KnowledgeNode | null {
         return this.hoveredNode;
+    }
+
+    pickAt(clientX: number, clientY: number): KnowledgeNode | null {
+        if (!this.updatePointer(clientX, clientY)) {
+            return null;
+        }
+
+        return this.pickNode();
     }
 
     update(): void {

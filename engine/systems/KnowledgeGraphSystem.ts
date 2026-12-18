@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { KnowledgeGraph, KnowledgeEdge, KnowledgeNode } from '../../types/knowledge';
 import { ForceDirectedLayout } from '../layouts/ForceDirectedLayout';
+import { HoverRingRenderer } from './HoverRingRenderer';
 import { knowledgeNodeVertexShader } from '../shaders/knowledgeNode/vertex';
 import { knowledgeNodeFragmentShader } from '../shaders/knowledgeNode/fragment';
 import { knowledgeEdgeVertexShader } from '../shaders/knowledgeEdge/vertex';
@@ -36,6 +37,10 @@ export class KnowledgeGraphSystem {
     private nodeIndexById = new Map<string, number>();
 
     private edgeHoverAttribute: THREE.BufferAttribute;
+
+    private hoverRingRenderer: HoverRingRenderer;
+
+    private hasActiveHover = false;
 
     constructor(private graph: KnowledgeGraph) {
         this.layout = new ForceDirectedLayout(graph);
@@ -105,6 +110,11 @@ export class KnowledgeGraphSystem {
         }
 
         this.group.add(this.nodeMesh);
+
+        // Hover rings
+        this.hoverRingRenderer = new HoverRingRenderer(this.graph.nodes, this.hoverAttribute);
+
+        this.group.add(this.hoverRingRenderer.mesh);
 
         // Edges
         this.validEdges = this.graph.edges.filter((edge) => {
@@ -257,6 +267,10 @@ export class KnowledgeGraphSystem {
             this.dummy.updateMatrix();
 
             this.nodeMesh.setMatrixAt(index, this.dummy.matrix);
+
+            if (this.hasActiveHover) {
+                this.hoverRingRenderer.setMatrixAt(index, this.dummy.matrix);
+            }
         });
 
         this.nodeMesh.instanceMatrix.needsUpdate = true;
@@ -264,6 +278,8 @@ export class KnowledgeGraphSystem {
 
     private updateHover(delta: number): void {
         let needsUpdate = false;
+
+        this.hasActiveHover = false;
 
         this.graph.nodes.forEach((node, index) => {
             const target = node.id === this.hoveredNodeId ? 1 : 0;
@@ -277,6 +293,10 @@ export class KnowledgeGraphSystem {
             }
 
             this.hoverValues[index] = next;
+
+            if (next > 0) {
+                this.hasActiveHover = true;
+            }
 
             if (this.hoverValues[index] !== current) {
                 needsUpdate = true;
@@ -396,11 +416,15 @@ export class KnowledgeGraphSystem {
         this.updateNodes();
         this.updateEdges();
 
+        this.hoverRingRenderer.update(this.elapsedTime, this.hasActiveHover);
+
         this.group.rotation.y += delta * VISUAL_CONFIG.knowledge.rotationSpeed;
     }
 
     dispose() {
         this.layout.dispose();
+
+        this.hoverRingRenderer.dispose();
 
         this.nodeMesh.dispose();
 
@@ -409,6 +433,8 @@ export class KnowledgeGraphSystem {
 
         this.edgeGeometry.dispose();
         this.edgeMaterial.dispose();
+
+        this.nodeIndexById.clear();
 
         this.group.clear();
     }
