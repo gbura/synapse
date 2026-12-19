@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import NavigationGuide from '~/components/universe/NavigationGuide.vue';
 import UniverseCanvas from '~/components/universe/UniverseCanvas.client.vue';
 import synapseLogo from '~/assets/icons/synapse-logo.svg';
 </script>
 
 <template>
-    <main class="relative h-screen w-screen overflow-hidden bg-[#020308]">
+    <main class="relative h-dvh w-screen overflow-hidden bg-[#020308]">
         <!-- 3D Universe -->
         <ClientOnly>
             <UniverseCanvas />
@@ -23,9 +24,6 @@ import synapseLogo from '~/assets/icons/synapse-logo.svg';
             </div>
         </header>
 
-        <!-- Controls hint -->
-        <div class="pointer-events-none absolute bottom-8 left-8 z-10 text-xs text-white/40">
-            Drag to rotate · Scroll to zoom
-        </div>
+        <NavigationGuide />
     </main>
 </template>

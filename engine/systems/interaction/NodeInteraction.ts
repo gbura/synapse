@@ -17,6 +17,7 @@ export class NodeInteraction {
         private canvas: HTMLCanvasElement,
         private picking: NodePicking,
         private selection: NodeSelectionSystem,
+        private previousTopic: () => string | undefined,
     ) {
         this.canvas.addEventListener('pointerdown', this.handlePointerDown);
 
@@ -110,19 +111,27 @@ export class NodeInteraction {
     };
 
     private handleKeyDown = (event: KeyboardEvent): void => {
-        if (event.key !== 'Escape') {
+        if (
+            event.defaultPrevented ||
+            event.repeat ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            (event.target instanceof HTMLElement &&
+                (event.target.isContentEditable || event.target.closest('input, textarea, select')))
+        )
             return;
+
+        if (event.key === 'Backspace' && this.selection.hasSelection()) {
+            event.preventDefault();
+            this.resetPointer();
+            const previous = this.previousTopic();
+            if (previous !== undefined) this.selection.select(previous, true);
+            else this.selection.clear();
+        } else if (event.key === 'Escape') {
+            this.resetPointer();
+            this.selection.clear();
         }
-
-        this.resetPointer();
-
-        if (!this.selection.hasSelection()) {
-            return;
-        }
-
-        this.selection.clear();
-
-        console.log('[SYNAPSE] Selection cleared with Escape');
     };
 
     private resetPointer = (): void => {

@@ -112,7 +112,12 @@ export class UniverseEngine {
         this.navigation = new CameraNavigation(this.controls, this.knowledgeGraphSystem);
         this.nodeSelection = new NodeSelectionSystem(this.navigation.navigate);
 
-        this.nodeInteraction = new NodeInteraction(this.renderer.domElement, this.nodePicking, this.nodeSelection);
+        this.nodeInteraction = new NodeInteraction(
+            this.renderer.domElement,
+            this.nodePicking,
+            this.nodeSelection,
+            this.navigation.previousTopic,
+        );
     }
 
     start() {

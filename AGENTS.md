@@ -187,6 +187,7 @@ synapse/
 │   │       └── synapse-logo.svg
 │   ├── components/
 │   │   └── universe/
+│   │       ├── NavigationGuide.vue
 │   │       └── UniverseCanvas.client.vue
 │   ├── pages/
 │   │   └── index.vue
@@ -1753,23 +1754,20 @@ Large-graph GPU performance remains unmeasured. Nuxt typecheck requires a Vue ch
 - [x] Support retargeting, manual interruption and deselection.
 - [x] Verify click travel, retargeting, wheel interruption and Escape in headless Chrome. Production build and standalone engine TypeScript check passed.
 
-NodeSelectionSystem emits each selection, including repeat clicks, and emits null on clear. CameraNavigation consumes residual damping before departure and uses GSAP parseEase with the engine delta to avoid another animation loop. VISUAL_CONFIG.navigation controls duration bounds, speed, arrival distance and easing. The viewing direction stays fixed. OrbitControls start events cancel travel without clearing selection. After arrival the orbit target stays at the arrival point while the graph keeps moving.
+NodeSelectionSystem emits each selection, including repeat clicks, and emits null on clear. CameraNavigation consumes residual damping before departure and uses GSAP parseEase with the engine delta to avoid another animation loop. VISUAL_CONFIG.navigation controls duration bounds, speed, arrival distance and easing. The viewing direction stays fixed. OrbitControls start events cancel travel without clearing selection. The follow mode added in v0.6.1 takes over on arrival.
+
+#### v0.6.1 — Camera Focus & Return
+
+- [x] Follow moving topics while preserving user orbit and zoom. Pan to detach.
+- [x] Save the initial overview and restore previous topic views with Backspace.
+- [x] Return on Escape or empty click. A second Escape interrupts the return.
+- [x] Verify tracking, zoom, history, overview restoration and cancellation in headless Chrome. Production build and standalone engine TypeScript check passed.
+
+CameraNavigation stores the overview target and spherical orbit separately from topic history. Each history entry pairs a stable topic ID with its orbit so returning resolves the live node position. Interpolate azimuth along the shorter arc to avoid full rotations. NodeInteraction handles Backspace and Escape outside editable fields. NodeSelectionSystem forwards the return flag to avoid recording a back step as a new visit. Repeated selections refocus without adding history.
 
 ---
 
 ## 26. Development roadmap
-
-### v0.6.1 — Camera Focus & Return
-
-Goals:
-
-- Focus selected knowledge entities.
-- Preserve previous camera state.
-- Return to overview.
-- Navigate to previous topics.
-- Maintain spatial orientation.
-- Introduce navigation history.
-- Support cancellation and Escape behavior.
 
 ### v0.7.0 — Knowledge Information Panel
 
@@ -2118,12 +2116,11 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Implement v0.6.1 — Camera Focus & Return.**
+**Implement v0.7.0 — Knowledge Information Panel.**
 
 After successful verification:
 
-1. Introduce contextual knowledge information.
-2. Introduce search and real-world knowledge integration.
+Introduce search and real-world knowledge integration in subsequent milestones.
 
 Preserve the existing rendering architecture throughout these milestones.
 
