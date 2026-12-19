@@ -1,7 +1,7 @@
 export class NodeSelectionSystem {
     private selectedNodeId: string | null = null;
 
-    constructor(private onSelect?: (id: string | null, returning: boolean) => void) {}
+    constructor(private onSelect?: (id: string | null, action: 'select' | 'back' | 'overview' | 'home') => void) {}
 
     getSelectedNodeId(): string | null {
         return this.selectedNodeId;
@@ -9,12 +9,12 @@ export class NodeSelectionSystem {
 
     select(nodeId: string, returning = false): void {
         this.selectedNodeId = nodeId;
-        this.onSelect?.(nodeId, returning);
+        this.onSelect?.(nodeId, returning ? 'back' : 'select');
     }
 
-    clear(): void {
+    clear(destination: 'overview' | 'home' = 'overview'): void {
         this.selectedNodeId = null;
-        this.onSelect?.(null, false);
+        this.onSelect?.(null, destination);
     }
 
     isSelected(nodeId: string): boolean {

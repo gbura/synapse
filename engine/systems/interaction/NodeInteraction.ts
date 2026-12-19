@@ -130,7 +130,7 @@ export class NodeInteraction {
             else this.selection.clear();
         } else if (event.key === 'Escape') {
             this.resetPointer();
-            this.selection.clear();
+            this.selection.clear('home');
         }
     };
 

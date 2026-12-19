@@ -37,7 +37,7 @@ The current graph uses predefined knowledge data. Search and integration with ex
 
 Open **Navigation** in the lower-left corner for mouse and keyboard shortcuts or touch gestures.
 
-Hover to reveal a topic name and highlight its edges. Click a node to keep its rotating ring and pulsing glow visible. Its direct neighbors and connecting edges brighten while the rest of the graph fades. Hover remains available throughout. Click empty space or press Escape to clear selection and return to the view saved before the first click. Press Escape again to stop the return.
+Hover to reveal a topic name and highlight its edges. Click a node to keep its rotating ring and pulsing glow visible. Its direct neighbors and connecting edges brighten while the rest of the graph fades. Hover remains available throughout. Click empty space to return to the view saved before the first selection. Press Escape to clear selection and glide back to the initial camera view, even after manual zoom or pan. Repeated presses leave the return uninterrupted.
 
 The selected name stays visible while its node is on screen. Up to five neighboring topics appear when space permits. Zoom out to fade neighboring names while keeping the selection readable.
 

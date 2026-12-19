@@ -38,17 +38,15 @@
             <dd>Zoom</dd>
             <dt><span class="mouse">Right-drag</span><span class="touch">Two-finger drag</span></dt>
             <dd>Pan</dd>
+            <dt><span class="mouse">Click the background</span><span class="touch">Tap background</span></dt>
+            <dd>Return to overview</dd>
             <dt class="mouse"><kbd>Backspace</kbd></dt>
             <dd class="mouse">Previous topic</dd>
             <dt>
-                <span class="mouse"><kbd>Esc</kbd> or click the background</span
-                ><span class="touch">Tap background</span>
+                <span class="mouse"><kbd>Esc</kbd></span
+                ><span class="touch">Drag during flight</span>
             </dt>
-            <dd>Return to overview</dd>
-            <dt>
-                <span class="mouse"><kbd>Esc</kbd> again</span><span class="touch">Drag during flight</span>
-            </dt>
-            <dd><span class="mouse">Stop return</span><span class="touch">Stop flight</span></dd>
+            <dd><span class="mouse">Return to start</span><span class="touch">Stop flight</span></dd>
         </dl>
     </details>
 </template>

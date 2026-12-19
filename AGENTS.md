@@ -1760,10 +1760,10 @@ NodeSelectionSystem emits each selection, including repeat clicks, and emits nul
 
 - [x] Follow moving topics while preserving user orbit and zoom. Pan to detach.
 - [x] Save the initial overview and restore previous topic views with Backspace.
-- [x] Return on Escape or empty click. A second Escape interrupts the return.
+- [x] Escape clears selection and smoothly restores the initial OrbitControls view. Ignore repeated Escape during that flight. Empty clicks return to the saved overview.
 - [x] Verify tracking, zoom, history, overview restoration and cancellation in headless Chrome. Production build and standalone engine TypeScript check passed.
 
-CameraNavigation stores the overview target and spherical orbit separately from topic history. Each history entry pairs a stable topic ID with its orbit so returning resolves the live node position. Interpolate azimuth along the shorter arc to avoid full rotations. NodeInteraction handles Backspace and Escape outside editable fields. NodeSelectionSystem forwards the return flag to avoid recording a back step as a new visit. Repeated selections refocus without adding history.
+CameraNavigation stores the overview target and spherical orbit separately from topic history. Each history entry pairs a stable topic ID with its orbit so returning resolves the live node position. Interpolate azimuth along the shorter arc to avoid full rotations. NodeInteraction handles Backspace and Escape outside editable fields. NodeSelectionSystem forwards the navigation action to avoid recording a back step as a new visit. Repeated selections refocus without adding history.
 
 ---
 

@@ -18,7 +18,7 @@ export class CameraNavigation {
     private overview?: { target: Vector3; orbit: Spherical };
     private topic: string | null = null;
     private index: number | undefined;
-    private mode: 'idle' | 'travel' | 'follow' = 'idle';
+    private mode: 'idle' | 'travel' | 'home' | 'follow' = 'idle';
     private duration = 0;
     private elapsed = 0;
 
@@ -30,15 +30,26 @@ export class CameraNavigation {
     }
 
     private interrupt = () => {
-        if (this.mode === 'travel') {
+        if (this.mode === 'travel' || this.mode === 'home') {
             this.mode = 'idle';
         }
     };
 
+    private flushDamping() {
+        const { controls } = this;
+        const damping = controls.enableDamping;
+        controls.enableDamping = false;
+        controls.update();
+        controls.enableDamping = damping;
+    }
+
     previousTopic = () => this.history.at(-1)?.id;
 
-    navigate = (id: string | null, returning = false) => {
+    navigate = (id: string | null, action: 'select' | 'back' | 'overview' | 'home' = 'select') => {
         const { controls } = this;
+        if (id === null && (this.mode === 'home' || (action !== 'home' && !this.overview))) {
+            return
+        };
         const index = id === null ? undefined : this.graph.getNodeIndex(id);
 
         if (id !== null && index === undefined) {
@@ -50,15 +61,16 @@ export class CameraNavigation {
         this.start.setFromVector3(this.offset);
 
         if (id === null) {
-            if (!this.overview) {
-                this.interrupt();
-                return;
+            if (action === 'home') {
+                this.end.setFromVector3(this.destination.subVectors(controls.position0, controls.target0));
+                this.destination.copy(controls.target0);
+            } else if (this.overview) {
+                this.destination.copy(this.overview.target);
+                this.end.copy(this.overview.orbit);
             }
-            this.destination.copy(this.overview.target);
-            this.end.copy(this.overview.orbit);
             this.overview = undefined;
             this.history.length = 0;
-        } else if (returning && id === this.previousTopic()) {
+        } else if (action === 'back' && id === this.previousTopic()) {
             this.end.copy(this.history.pop()!.orbit);
         } else {
             this.overview ??= { target: this.origin.clone(), orbit: this.start.clone() };
@@ -76,14 +88,11 @@ export class CameraNavigation {
         this.end.theta = this.start.theta + Math.atan2(Math.sin(angle), Math.cos(angle));
         this.topic = id;
         this.index = index;
-        this.mode = 'travel';
+        this.mode = action === 'home' ? 'home' : 'travel';
         this.elapsed = 0;
 
         // Consume pending orbit and pan damping without displaying the residual motion.
-        const damping = controls.enableDamping;
-        controls.enableDamping = false;
-        controls.update();
-        controls.enableDamping = damping;
+        this.flushDamping();
         controls.target.copy(this.origin);
         controls.object.position.addVectors(this.origin, this.offset);
         controls.update();
