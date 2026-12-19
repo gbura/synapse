@@ -227,6 +227,9 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 
 - [x] v0.6.0 — Cinematic Camera Travel
 - [x] v0.6.1 — Camera Focus & Return
+
+### v0.7 — Topic Information & Navigation
+
 - [x] v0.7.0 — Knowledge Information Panel
 
 Later milestones cover related topic navigation (v0.7.1), search (v0.8) and external data (v0.9).
