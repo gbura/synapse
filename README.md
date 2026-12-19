@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.5.5-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.6.0-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -31,7 +31,7 @@ The current graph uses predefined knowledge data. Search and integration with ex
 
 <img src="./public/preview/synapse-preview.png?v=0.5.0" alt="SYNAPSE v0.5 — Interactive Knowledge Graph" width="100%">
 
-## What works today — v0.5.5
+## What works today — v0.6.0
 
 ### Interaction
 
@@ -41,6 +41,7 @@ The selected name stays visible while its node is on screen. Up to five neighbor
 
 ### Universe foundation
 
+- **Cinematic camera travel** follows the selected node during flight. Click another node to redirect, drag or zoom to take control, or press Escape to stop and clear selection. After arrival, the graph continues moving independently.
 - **Real-time 3D scene** with a perspective camera, WebGL renderer, and orbit-based navigation.
 - **Procedural spiral galaxy** containing approximately 15,000 particles, rendered using `THREE.Points` and `BufferGeometry`, with radial brightness attenuation.
 - **Organic neural structures** with curved branches generated using `THREE.CatmullRomCurve3` and rendered as line segments.
@@ -77,7 +78,7 @@ The current version is a **working visual knowledge graph prototype**, not yet a
 | Shaders            | **GLSL**            | Custom node rendering, edge gradients, and energy flow |
 | Post-processing    | **Three.js addons** | HDR bloom and final output processing                  |
 | Styling            | **Tailwind CSS 4**  | UI styling                                             |
-| Animation          | **GSAP**            | Planned camera transitions and interface animations    |
+| Animation          | **GSAP**            | Camera travel easing                                   |
 | Package management | **pnpm**            | Dependency management                                  |
 
 ## Architecture
@@ -109,6 +110,7 @@ synapse/
 │   │       ├── vertex.ts
 │   │       └── fragment.ts
 │   └── systems/
+│       ├── navigation/CameraNavigation.ts
 │       ├── interaction/
 │       ├── HoverRingRenderer.ts
 │       ├── NodeLabelRenderer.ts
@@ -189,7 +191,7 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 | **v0.3**   | Organic neural structures                                                   | Complete    |
 | **v0.4**   | Knowledge graph, spatial layout, clustering, shaders, and visual polish     | Complete    |
 | **v0.5**   | Interaction system and knowledge exploration                                | Complete    |
-| **v0.6**   | Cinematic camera travel and focus                                           | Planned     |
+| **v0.6**   | Cinematic camera travel complete, focus and return next                     | In progress |
 | **Future** | Larger graphs, richer exploration, accessibility, and performance profiling | Exploration |
 
 ### v0.4 — Knowledge Graph
@@ -213,8 +215,9 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 - [x] v0.5.3 — Persistent Selection & Shader Animation
 - [x] v0.5.4 — Connected Nodes Highlighting
 - [x] v0.5.5 — Floating Node Labels
+- [x] v0.6.0 — Cinematic Camera Travel
 
-Later milestones cover camera travel (v0.6), topic information and navigation (v0.7), search (v0.8) and external data (v0.9).
+Later milestones cover camera focus and return (v0.6.1), topic information and navigation (v0.7), search (v0.8) and external data (v0.9).
 
 ### Long-term direction
 
@@ -262,9 +265,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.5.5 — Floating Node Labels.
+**Current milestone:** v0.6.0 — Cinematic Camera Travel.
 
-**Next milestone:** v0.6.0 — Cinematic Camera Travel.
+**Next milestone:** v0.6.1 — Camera Focus & Return.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 

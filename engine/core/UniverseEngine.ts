@@ -1,3 +1,4 @@
+import { CameraNavigation } from '../systems/navigation/CameraNavigation';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ParticleSystem } from '../systems/ParticleSystem';
@@ -18,6 +19,7 @@ export class UniverseEngine {
     private scene: THREE.Scene;
     private camera: THREE.PerspectiveCamera;
     private renderer: THREE.WebGLRenderer;
+    private navigation: CameraNavigation;
     private controls: OrbitControls;
     private timer = new THREE.Timer();
 
@@ -107,7 +109,8 @@ export class UniverseEngine {
         this.labels = new NodeLabelRenderer(this.knowledgeGraphSystem, container, width, height);
         this.nodePicking = new NodePicking(this.renderer.domElement, this.camera, this.knowledgeGraphSystem);
 
-        this.nodeSelection = new NodeSelectionSystem();
+        this.navigation = new CameraNavigation(this.controls, this.knowledgeGraphSystem);
+        this.nodeSelection = new NodeSelectionSystem(this.navigation.navigate);
 
         this.nodeInteraction = new NodeInteraction(this.renderer.domElement, this.nodePicking, this.nodeSelection);
     }
@@ -128,6 +131,7 @@ export class UniverseEngine {
             this.neuralStructureSystem.update(delta);
             this.knowledgeGraphSystem.update(delta);
 
+            this.navigation.update(delta);
             this.controls.update();
 
             this.nodePicking.update();
@@ -172,6 +176,7 @@ export class UniverseEngine {
         this.nodePicking.dispose();
         this.labels.dispose();
 
+        this.navigation.dispose();
         this.controls.dispose();
         this.timer.dispose();
 

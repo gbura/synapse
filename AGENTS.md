@@ -56,7 +56,7 @@ The project does not currently require a large ontology or a dedicated semantic 
 | Three.js     | r187                    | WebGL rendering              |
 | @types/three | 0.187.x                 | Three.js type definitions    |
 | Tailwind CSS | 4.x                     | Interface styling            |
-| GSAP         | 3.15.x                  | Planned cinematic animations |
+| GSAP         | 3.15.x                  | Camera travel easing         |
 | pnpm         | Current project version | Package management           |
 | Prettier     | 3.x                     | Code formatting              |
 
@@ -222,6 +222,8 @@ synapse/
 │       ├── KnowledgeGraphSystem.ts
 │       ├── HoverRingRenderer.ts
 │       ├── NodeLabelRenderer.ts
+│       ├── navigation/
+│       │   └── CameraNavigation.ts
 │       └── interaction/
 │           ├── NodePicking.ts
 │           ├── NodeSelectionSystem.ts
@@ -364,7 +366,7 @@ controls.maxDistance = 250;
 
 OrbitControls must continue supporting free exploration.
 
-Future cinematic navigation must coordinate with OrbitControls to prevent competing camera updates.
+CameraNavigation updates the orbit target and camera position before OrbitControls.update().
 
 ### Animation loop
 
@@ -400,7 +402,7 @@ Current rendering responsibilities include:
 2. Update particle system.
 3. Update neural structure system.
 4. Update knowledge graph.
-5. Update camera controls.
+5. Advance camera travel and update camera controls.
 6. Update node picking.
 7. Forward hover and selection state.
 8. Project contextual HTML labels using the current camera and node world matrices.
@@ -1709,8 +1711,6 @@ Avoid premature architectural complexity.
 - [x] Expanding energy wave.
 - [x] Shared interaction buffers.
 
-### Current milestone
-
 #### v0.5.3 — Persistent Selection & Shader Animation
 
 Completed and user-tested:
@@ -1747,37 +1747,17 @@ NodeLabelRenderer owns a fixed pool of HTML spans styled by UniverseCanvas.clien
 
 Large-graph GPU performance remains unmeasured. Nuxt typecheck requires a Vue checker missing from the current dependencies. Use standalone TypeScript checks for engine code until resolved.
 
+#### v0.6.0 — Cinematic Camera Travel
+
+- [x] Ease the orbit target toward the live node position and interpolate the orbit radius.
+- [x] Support retargeting, manual interruption and deselection.
+- [x] Verify click travel, retargeting, wheel interruption and Escape in headless Chrome. Production build and standalone engine TypeScript check passed.
+
+NodeSelectionSystem emits each selection, including repeat clicks, and emits null on clear. CameraNavigation consumes residual damping before departure and uses GSAP parseEase with the engine delta to avoid another animation loop. VISUAL_CONFIG.navigation controls duration bounds, speed, arrival distance and easing. The viewing direction stays fixed. OrbitControls start events cancel travel without clearing selection. After arrival the orbit target stays at the arrival point while the graph keeps moving.
+
 ---
 
 ## 26. Development roadmap
-
-The roadmap represents the intended development direction.
-
-Exact implementation details and milestone numbering may evolve.
-
-### v0.6.0 — Cinematic Camera Travel
-
-Goals:
-
-- Smooth camera travel toward selected nodes.
-- Cinematic acceleration and deceleration.
-- Dynamic camera target interpolation.
-- Distance-aware camera positioning.
-- Spatial navigation between topics.
-- Controlled camera trajectories.
-- GSAP integration.
-- Interaction interruption and cancellation.
-- OrbitControls synchronization.
-
-Potential class:
-
-```text
-engine/systems/navigation/CameraNavigation.ts
-```
-
-Camera navigation should support moving targets because the graph is animated.
-
-Avoid camera jumps when returning control to OrbitControls.
 
 ### v0.6.1 — Camera Focus & Return
 
@@ -2138,13 +2118,12 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Implement v0.6.0 — Cinematic Camera Travel.**
+**Implement v0.6.1 — Camera Focus & Return.**
 
 After successful verification:
 
-1. Implement camera focus and return.
-2. Introduce contextual knowledge information.
-3. Introduce search and real-world knowledge integration.
+1. Introduce contextual knowledge information.
+2. Introduce search and real-world knowledge integration.
 
 Preserve the existing rendering architecture throughout these milestones.
 

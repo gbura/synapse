@@ -7,6 +7,14 @@ export const VISUAL_CONFIG = {
         exposure: 1.0,
     },
 
+    navigation: {
+        distance: 32,
+        speed: 55,
+        minDuration: 0.65,
+        maxDuration: 2.4,
+        ease: 'power2.inOut',
+    },
+
     bloom: {
         strength: 0.45,
         radius: 0.3,

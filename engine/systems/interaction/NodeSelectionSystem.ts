@@ -1,20 +1,20 @@
 export class NodeSelectionSystem {
     private selectedNodeId: string | null = null;
 
+    constructor(private onSelect?: (id: string | null) => void) {}
+
     getSelectedNodeId(): string | null {
         return this.selectedNodeId;
     }
 
     select(nodeId: string): void {
-        if (this.selectedNodeId === nodeId) {
-            return;
-        }
-
         this.selectedNodeId = nodeId;
+        this.onSelect?.(nodeId);
     }
 
     clear(): void {
         this.selectedNodeId = null;
+        this.onSelect?.(null);
     }
 
     isSelected(nodeId: string): boolean {
