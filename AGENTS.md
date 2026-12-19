@@ -188,6 +188,7 @@ synapse/
 │   ├── components/
 │   │   └── universe/
 │   │       ├── NavigationGuide.vue
+│   │       ├── TopicPanel.vue
 │   │       └── UniverseCanvas.client.vue
 │   ├── pages/
 │   │   └── index.vue
@@ -679,6 +680,7 @@ Current knowledge categories include:
 
 Knowledge nodes contain at least:
 
+- A label and description. Wikipedia URLs are optional.
 - Unique string identifier.
 - Category.
 - Importance.
@@ -713,10 +715,7 @@ No external knowledge API is required for the existing rendering pipeline.
 
 Future knowledge entities may include:
 
-- Human-readable labels.
-- Descriptions.
 - External resource identifiers.
-- Wikipedia URLs.
 - Wikidata identifiers.
 - Aliases.
 - Images.
@@ -1767,23 +1766,19 @@ CameraNavigation stores the overview target and spherical orbit separately from 
 
 ---
 
+#### v0.7.0 — Knowledge Information Panel
+
+- [x] Display the selected topic, category, description, direct neighbors and optional Wikipedia link.
+- [x] Animate panel changes with reduced-motion support and adapt placement to the viewport.
+- [x] Clear selection and return to the overview from the close button.
+
+UniverseEngine emits TopicDetails or null on selection changes. UniverseCanvas.client.vue stores the snapshot in a shallowRef and renders TopicPanel. Related topics are read-only until v0.7.1.
+
+Production build and Chrome smoke test passed. The test selected topics through NodeSelectionSystem, checked Mathematics content and panel bounds at 390 × 844, and confirmed close and Escape clear selection. Manual checks remain for touch gestures, landscape layout and camera motion.
+
+---
+
 ## 26. Development roadmap
-
-### v0.7.0 — Knowledge Information Panel
-
-Goals:
-
-- Vue-based contextual information panel.
-- Topic title.
-- Category.
-- Description.
-- Related topics.
-- Source references.
-- Animated opening and closing.
-- Integration with logical selection.
-- Responsive layout.
-
-The panel should preserve visibility of the 3D environment.
 
 ### v0.7.1 — Related Topics Navigation
 
@@ -2116,7 +2111,7 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Implement v0.7.0 — Knowledge Information Panel.**
+**Implement v0.7.1 — Related Topics Navigation.**
 
 After successful verification:
 

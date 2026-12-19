@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.6.1-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.7.0-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -31,7 +31,7 @@ The current graph uses predefined knowledge data. Search and integration with ex
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.6 — Interactive Knowledge Graph" width="100%">
 
-## What works today — v0.6.1
+## What works today — v0.7.0
 
 ### Interaction
 
@@ -40,6 +40,8 @@ Open **Navigation** in the lower-left corner for mouse and keyboard shortcuts or
 Hover to reveal a topic name and highlight its edges. Click a node to keep its rotating ring and pulsing glow visible. Its direct neighbors and connecting edges brighten while the rest of the graph fades. Hover remains available throughout. Click empty space to return to the view saved before the first selection. Press Escape to clear selection and glide back to the initial camera view, even after manual zoom or pan. Repeated presses leave the return uninterrupted.
 
 The selected name stays visible while its node is on screen. Up to five neighboring topics appear when space permits. Zoom out to fade neighboring names while keeping the selection readable.
+
+Selecting a topic opens a panel with its category, description, related topics and a Wikipedia link when available. Close the panel to return to the saved overview.
 
 ### Universe foundation
 
@@ -94,6 +96,7 @@ synapse/
 │   ├── components/
 │   │   └── universe/
 │   │       ├── NavigationGuide.vue
+│   │       ├── TopicPanel.vue
 │   │       └── UniverseCanvas.client.vue
 │   ├── pages/
 │   │   └── index.vue
@@ -224,8 +227,9 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 
 - [x] v0.6.0 — Cinematic Camera Travel
 - [x] v0.6.1 — Camera Focus & Return
+- [x] v0.7.0 — Knowledge Information Panel
 
-Later milestones cover topic information and navigation (v0.7), search (v0.8) and external data (v0.9).
+Later milestones cover related topic navigation (v0.7.1), search (v0.8) and external data (v0.9).
 
 ### Long-term direction
 
@@ -273,9 +277,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.6.1 — Camera Focus & Return.
+**Current milestone:** v0.7.0 — Knowledge Information Panel.
 
-**Next milestone:** v0.7.0 — Knowledge Information Panel.
+**Next milestone:** v0.7.1 — Related Topics Navigation.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 
