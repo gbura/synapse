@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { UniverseEngine } from '~~/engine/core/UniverseEngine';
 
+import type { TopicDetails } from '~~/types/knowledge';
+import TopicPanel from './TopicPanel.vue';
+
+const topic = shallowRef<TopicDetails | null>(null);
 const containerRef = useTemplateRef<HTMLElement | null>('containerRef');
 
 let engine: UniverseEngine | null = null;
@@ -11,7 +15,9 @@ onMounted(() => {
         return;
     }
 
-    engine = new UniverseEngine(containerRef.value);
+    engine = new UniverseEngine(containerRef.value, (details) => {
+        topic.value = details;
+    });
     engine.start();
 
     resizeObserver = new ResizeObserver(() => {
@@ -32,6 +38,9 @@ onBeforeUnmount(() => {
 
 <template>
     <div ref="containerRef" class="universe-canvas" />
+    <Transition name="topic" mode="out-in">
+        <TopicPanel v-if="topic" :key="topic.node.id" :topic="topic" @close="engine?.clearSelection()" />
+    </Transition>
 </template>
 
 <style scoped>

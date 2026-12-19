@@ -6,6 +6,7 @@ export interface KnowledgeNode {
     id: string;
     label: string;
     description: string;
+    wikipediaUrl?: string;
     category: KnowledgeCategory;
     importance: number;
 }
@@ -20,4 +21,9 @@ export interface KnowledgeEdge {
 export interface KnowledgeGraph {
     nodes: KnowledgeNode[];
     edges: KnowledgeEdge[];
+}
+
+export interface TopicDetails {
+    node: KnowledgeNode;
+    related: KnowledgeNode[];
 }

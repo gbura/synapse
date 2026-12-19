@@ -4,6 +4,7 @@ export const knowledgeGraph: KnowledgeGraph = {
     nodes: [
         {
             id: 'mathematics',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Mathematics',
             label: 'Mathematics',
             description: 'The study of quantities, structures, patterns and relationships.',
             category: 'mathematics',
@@ -11,6 +12,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'linear-algebra',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Linear_algebra',
             label: 'Linear Algebra',
             description: 'The study of vectors, matrices and linear transformations.',
             category: 'mathematics',
@@ -18,6 +20,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'physics',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Physics',
             label: 'Physics',
             description: 'The study of matter, energy and their interactions.',
             category: 'physics',
@@ -25,6 +28,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'biology',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Biology',
             label: 'Biology',
             description: 'The study of living organisms and biological systems.',
             category: 'biology',
@@ -32,6 +36,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'neuroscience',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Neuroscience',
             label: 'Neuroscience',
             description: 'The study of the nervous system and its functions.',
             category: 'biology',
@@ -39,6 +44,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'computer-science',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Computer_science',
             label: 'Computer Science',
             description: 'The study of computation, algorithms and information systems.',
             category: 'technology',
@@ -46,6 +52,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'artificial-intelligence',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Artificial_intelligence',
             label: 'Artificial Intelligence',
             description: 'The study and development of computational systems capable of intelligent behavior.',
             category: 'technology',
@@ -53,6 +60,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'neural-networks',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Artificial_neural_network',
             label: 'Neural Networks',
             description: 'Computational models inspired by interconnected biological neurons.',
             category: 'technology',
@@ -60,6 +68,7 @@ export const knowledgeGraph: KnowledgeGraph = {
         },
         {
             id: 'philosophy',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Philosophy',
             label: 'Philosophy',
             description: 'The study of fundamental questions about knowledge, existence and reason.',
             category: 'philosophy',

@@ -1,3 +1,4 @@
+import type { TopicDetails } from '../../types/knowledge';
 import { CameraNavigation } from '../systems/navigation/CameraNavigation';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -38,7 +39,10 @@ export class UniverseEngine {
     private bloomPass: UnrealBloomPass;
     private outputPass: OutputPass;
 
-    constructor(private container: HTMLElement) {
+    constructor(
+        private container: HTMLElement,
+        onTopicChange?: (topic: TopicDetails | null) => void,
+    ) {
         const width = container.clientWidth;
         const height = container.clientHeight;
 
@@ -110,7 +114,33 @@ export class UniverseEngine {
         this.nodePicking = new NodePicking(this.renderer.domElement, this.camera, this.knowledgeGraphSystem);
 
         this.navigation = new CameraNavigation(this.controls, this.knowledgeGraphSystem);
-        this.nodeSelection = new NodeSelectionSystem(this.navigation.navigate);
+        this.nodeSelection = new NodeSelectionSystem((id, action) => {
+            this.navigation.navigate(id, action);
+            if (!onTopicChange) {
+                return;
+            }
+
+            const graph = this.knowledgeGraphSystem;
+            const index = id === null ? undefined : graph.getNodeIndex(id);
+            const nodes = graph.getNodes();
+            const node = index === undefined ? undefined : nodes[index];
+
+            if (!node) {
+                onTopicChange(null);
+                return;
+            }
+
+            const related = new Set<TopicDetails['node']>();
+
+            graph.forEachNeighbor(node.id, (neighbor) => {
+                const topic = nodes[neighbor];
+
+                if (topic) {
+                    related.add(topic);
+                }
+            });
+            onTopicChange({ node, related: [...related] });
+        });
 
         this.nodeInteraction = new NodeInteraction(
             this.renderer.domElement,
@@ -118,6 +148,10 @@ export class UniverseEngine {
             this.nodeSelection,
             this.navigation.previousTopic,
         );
+    }
+
+    clearSelection() {
+        this.nodeSelection.clear();
     }
 
     start() {
