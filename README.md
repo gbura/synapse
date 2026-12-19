@@ -219,6 +219,9 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 - [x] v0.5.3 — Persistent Selection & Shader Animation
 - [x] v0.5.4 — Connected Nodes Highlighting
 - [x] v0.5.5 — Floating Node Labels
+
+### v0.6 — Camera Navigation
+
 - [x] v0.6.0 — Cinematic Camera Travel
 - [x] v0.6.1 — Camera Focus & Return
 
