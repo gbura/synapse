@@ -39,7 +39,14 @@ onBeforeUnmount(() => {
 <template>
     <div ref="containerRef" class="universe-canvas" />
     <Transition name="topic" mode="out-in">
-        <TopicPanel v-if="topic" :key="topic.node.id" :topic="topic" @close="engine?.clearSelection()" />
+        <TopicPanel
+            v-if="topic"
+            :key="topic.node.id"
+            :topic="topic"
+            @select="engine?.selectTopic($event)"
+            @back="engine?.goBack()"
+            @close="engine?.clearSelection()"
+        />
     </Transition>
 </template>
 

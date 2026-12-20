@@ -17,7 +17,7 @@ export class NodeInteraction {
         private canvas: HTMLCanvasElement,
         private picking: NodePicking,
         private selection: NodeSelectionSystem,
-        private previousTopic: () => string | undefined,
+        private goBack: () => void,
     ) {
         this.canvas.addEventListener('pointerdown', this.handlePointerDown);
 
@@ -125,9 +125,7 @@ export class NodeInteraction {
         if (event.key === 'Backspace' && this.selection.hasSelection()) {
             event.preventDefault();
             this.resetPointer();
-            const previous = this.previousTopic();
-            if (previous !== undefined) this.selection.select(previous, true);
-            else this.selection.clear();
+            this.goBack();
         } else if (event.key === 'Escape') {
             this.resetPointer();
             this.selection.clear('home');

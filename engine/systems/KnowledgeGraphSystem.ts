@@ -468,12 +468,12 @@ export class KnowledgeGraphSystem {
         return this.nodeIndexById.get(id);
     }
 
-    forEachNeighbor(id: string, visit: (index: number) => void): void {
+    forEachNeighbor(id: string, visit: (index: number, edge: KnowledgeEdge) => void): void {
         const selected = this.nodeIndexById.get(id);
 
-        this.adjacency.get(id)?.forEach(({ neighbor }) => {
+        this.adjacency.get(id)?.forEach(({ neighbor, edge }) => {
             if (neighbor !== selected) {
-                visit(neighbor);
+                visit(neighbor, this.validEdges[edge]!);
             }
         });
     }

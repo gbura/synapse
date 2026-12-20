@@ -130,25 +130,42 @@ export class UniverseEngine {
                 return;
             }
 
-            const related = new Set<TopicDetails['node']>();
-
-            graph.forEachNeighbor(node.id, (neighbor) => {
+            const related: TopicDetails['related'] = [];
+            graph.forEachNeighbor(node.id, (neighbor, edge) => {
                 const topic = nodes[neighbor];
 
                 if (topic) {
-                    related.add(topic);
+                    related.push({ node: topic, relation: edge.relation, incoming: edge.target === node.id });
                 }
             });
-            onTopicChange({ node, related: [...related] });
+            const previousId = this.navigation.previousTopic();
+            const previousIndex = previousId === undefined ? undefined : graph.getNodeIndex(previousId);
+
+            onTopicChange({ node, related, previous: previousIndex === undefined ? undefined : nodes[previousIndex] });
         });
 
         this.nodeInteraction = new NodeInteraction(
             this.renderer.domElement,
             this.nodePicking,
             this.nodeSelection,
-            this.navigation.previousTopic,
+            this.goBack,
         );
     }
+
+    selectTopic(id: string) {
+        if (this.knowledgeGraphSystem.getNodeIndex(id) !== undefined) {
+            this.nodeSelection.select(id);
+        }
+    }
+
+    goBack = () => {
+        const previous = this.navigation.previousTopic();
+        if (previous !== undefined) {
+            this.nodeSelection.select(previous, true);
+        } else {
+            this.nodeSelection.clear();
+        }
+    };
 
     clearSelection() {
         this.nodeSelection.clear();

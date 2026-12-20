@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.7.0-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.7.1-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -31,7 +31,7 @@ The current graph uses predefined knowledge data. Search and integration with ex
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.6 — Interactive Knowledge Graph" width="100%">
 
-## What works today — v0.7.0
+## What works today — v0.7.1
 
 ### Interaction
 
@@ -41,7 +41,7 @@ Hover to reveal a topic name and highlight its edges. Click a node to keep its r
 
 The selected name stays visible while its node is on screen. Up to five neighboring topics appear when space permits. Zoom out to fade neighboring names while keeping the selection readable.
 
-Selecting a topic opens a panel with its category, description, related topics and a Wikipedia link when available. Close the panel to return to the saved overview.
+Selecting a topic opens a panel with its category, description, related topics and a Wikipedia link when available. Choose a related topic to fly to it. Each relationship reads from the current topic to the linked one. Use the panel back button or Backspace to retrace your path. Close the panel to return to the saved overview.
 
 ### Universe foundation
 
@@ -231,8 +231,9 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 ### v0.7 — Topic Information & Navigation
 
 - [x] v0.7.0 — Knowledge Information Panel
+- [x] v0.7.1 — Related Topics Navigation
 
-Later milestones cover related topic navigation (v0.7.1), search (v0.8) and external data (v0.9).
+Later milestones cover search (v0.8) and external data (v0.9).
 
 ### Long-term direction
 
@@ -280,9 +281,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.7.0 — Knowledge Information Panel.
+**Current milestone:** v0.7.1 — Related Topics Navigation.
 
-**Next milestone:** v0.7.1 — Related Topics Navigation.
+**Next milestone:** v0.8.0 — Search & Global Navigation.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 

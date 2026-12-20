@@ -1772,23 +1772,23 @@ CameraNavigation stores the overview target and spherical orbit separately from 
 - [x] Animate panel changes with reduced-motion support and adapt placement to the viewport.
 - [x] Clear selection and return to the overview from the close button.
 
-UniverseEngine emits TopicDetails or null on selection changes. UniverseCanvas.client.vue stores the snapshot in a shallowRef and renders TopicPanel. Related topics are read-only until v0.7.1.
+UniverseEngine emits TopicDetails or null on selection changes. UniverseCanvas.client.vue stores the snapshot in a shallowRef and renders TopicPanel.
 
 Production build and Chrome smoke test passed. The test selected topics through NodeSelectionSystem, checked Mathematics content and panel bounds at 390 × 844, and confirmed close and Escape clear selection. Manual checks remain for touch gestures, landscape layout and camera motion.
+
+#### v0.7.1 — Related Topics Navigation
+
+- [x] Navigate from related topic buttons using the existing selection and camera travel system.
+- [x] Show relationship types from the selected topic’s perspective using edge direction.
+- [x] Share the same history and goBack handler between the panel and Backspace.
+
+KnowledgeGraphSystem passes the valid edge to each neighbor callback. UniverseEngine builds TopicDetails on selection changes, including the previous topic and direction of each relationship. TopicPanel emits select, back and close events.
+
+Production build and Chrome smoke test passed for Mathematics to Linear Algebra to Neural Networks, camera follow, panel back, Backspace, close and Escape. Panel bounds checked at 390 x 844. Physical touch and landscape checks remain pending.
 
 ---
 
 ## 26. Development roadmap
-
-### v0.7.1 — Related Topics Navigation
-
-Goals:
-
-- Select connected topics from the information panel.
-- Navigate between concepts.
-- Visualize relationship types.
-- Trigger cinematic camera transitions.
-- Preserve exploration history.
 
 ### v0.8.0 — Search & Global Navigation
 
@@ -2111,11 +2111,11 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Implement v0.7.1 — Related Topics Navigation.**
+**Implement v0.8.0 — Search & Global Navigation.**
 
 After successful verification:
 
-Introduce search and real-world knowledge integration in subsequent milestones.
+Plan external knowledge integration as a separate milestone.
 
 Preserve the existing rendering architecture throughout these milestones.
 

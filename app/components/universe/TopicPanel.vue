@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import type { TopicDetails } from '~~/types/knowledge';
+import type { KnowledgeRelation, TopicDetails } from '~~/types/knowledge';
 import { VISUAL_CONFIG } from '~~/engine/config/visual';
 
 defineProps<{ topic: TopicDetails }>();
-defineEmits<{ close: [] }>();
+defineEmits<{ close: []; select: [id: string]; back: [] }>();
+
+const relations: Record<KnowledgeRelation, { outgoing: string; incoming: string }> = {
+    'part-of': { outgoing: 'Is part of', incoming: 'Includes' },
+    'depends-on': { outgoing: 'Depends on', incoming: 'Is required by' },
+    influences: { outgoing: 'Influences', incoming: 'Is influenced by' },
+    'related-to': { outgoing: 'Is related to', incoming: 'Is related to' },
+};
 </script>
 
 <template>
@@ -22,22 +29,42 @@ defineEmits<{ close: [] }>();
                 <path d="M3 3l10 10M13 3 3 13" />
             </svg>
         </button>
+        <button
+            v-if="topic.previous"
+            type="button"
+            class="mb-2 flex min-h-11 max-w-[85%] cursor-pointer items-center gap-2 text-sm text-slate-300 hover:text-white"
+            @click="$emit('back')"
+        >
+            <span aria-hidden="true">&larr;</span> Back to {{ topic.previous.label }}
+        </button>
         <p class="flex items-center gap-2 pr-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-(--accent)">
             <span class="size-2 rounded-full bg-current shadow-[0_0_10px_currentColor]" />{{ topic.node.category }}
         </p>
-        <h2 id="topic-heading" class="mt-3 text-2xl font-semibold leading-tight tracking-tight">
+        <h2 aria-live="polite" id="topic-heading" class="mt-3 text-2xl font-semibold leading-tight tracking-tight">
             {{ topic.node.label }}
         </h2>
         <p class="mt-2 text-sm leading-relaxed text-slate-300">{{ topic.node.description }}</p>
         <section v-if="topic.related.length" class="mt-4 border-t border-white/10 pt-4">
             <h3 class="text-[11px] font-medium uppercase tracking-[0.15em] text-slate-400">Related topics</h3>
             <ul class="mt-2 space-y-2 text-sm">
-                <li v-for="neighbor in topic.related" :key="neighbor.id" class="flex items-center gap-2">
-                    <span
-                        class="size-1.5 rounded-full"
-                        :style="{ backgroundColor: VISUAL_CONFIG.categories[neighbor.category] }"
-                    />
-                    {{ neighbor.label }}
+                <li v-for="{ node, relation, incoming } in topic.related" :key="node.id">
+                    <button
+                        type="button"
+                        class="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left transition-colors hover:border-white/25 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-(--accent)"
+                        @click="$emit('select', node.id)"
+                    >
+                        <span
+                            class="size-2 shrink-0 rounded-full"
+                            :style="{ backgroundColor: VISUAL_CONFIG.categories[node.category] }"
+                        />
+                        <span class="flex-1">
+                            <span class="block text-xs text-slate-400"
+                                >{{ incoming ? relations[relation].incoming : relations[relation].outgoing }}
+                            </span>
+                            {{ node.label }}
+                        </span>
+                        <span aria-hidden="true" class="text-slate-400 group-hover:text-white">&rarr;</span>
+                    </button>
                 </li>
             </ul>
         </section>

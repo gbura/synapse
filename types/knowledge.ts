@@ -25,5 +25,6 @@ export interface KnowledgeGraph {
 
 export interface TopicDetails {
     node: KnowledgeNode;
-    related: KnowledgeNode[];
+    previous: KnowledgeNode | undefined;
+    related: { node: KnowledgeNode; relation: KnowledgeRelation; incoming: boolean }[];
 }
