@@ -2,10 +2,12 @@
 import { UniverseEngine } from '~~/engine/core/UniverseEngine';
 
 import type { TopicDetails } from '~~/types/knowledge';
+import TopicSearch from './TopicSearch.vue';
 import TopicPanel from './TopicPanel.vue';
 
-const topic = shallowRef<TopicDetails | null>(null);
 const containerRef = useTemplateRef<HTMLElement | null>('containerRef');
+
+const topic = shallowRef<TopicDetails | null>(null);
 
 let engine: UniverseEngine | null = null;
 let resizeObserver: ResizeObserver | null = null;
@@ -38,6 +40,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div ref="containerRef" class="universe-canvas" />
+    <TopicSearch @select="engine?.selectTopic($event)" />
     <Transition name="topic" mode="out-in">
         <TopicPanel
             v-if="topic"

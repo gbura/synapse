@@ -188,6 +188,7 @@ synapse/
 │   ├── components/
 │   │   └── universe/
 │   │       ├── NavigationGuide.vue
+│   │       ├── TopicSearch.vue
 │   │       ├── TopicPanel.vue
 │   │       └── UniverseCanvas.client.vue
 │   ├── pages/
@@ -1546,6 +1547,14 @@ export class ExampleSystem {
 }
 ```
 
+### Braces and logical spacing
+
+- Always use braces for every `if`, `else if`, `else` and loop body, even for a single `return`, `continue` or `break`. Put the body on its own indented line.
+- Keep related declarations together. In Vue, group `useTemplateRef()` calls together, then leave exactly one blank line before the group of related `ref()` and `shallowRef()` calls. Separate computed values, watchers and lifecycle hooks into their own logical groups.
+- Within functions, separate distinct steps with exactly one blank line. Keep consecutive statements that perform the same step together.
+- Leave exactly one blank line after a complete conditional or loop when another statement follows in the same scope. Keep attached branches together (`} else if (...) {`, `} else {` and `} while (...);`). Do not add a blank line before a closing brace.
+- Check these rules manually after formatting with Prettier.
+
 ### TypeScript rules
 
 - Prefer explicit and meaningful types.
@@ -1786,21 +1795,19 @@ KnowledgeGraphSystem passes the valid edge to each neighbor callback. UniverseEn
 
 Production build and Chrome smoke test passed for Mathematics to Linear Algebra to Neural Networks, camera follow, panel back, Backspace, close and Escape. Panel bounds checked at 390 x 844. Physical touch and landscape checks remain pending.
 
+#### v0.8.0 — Search & Global Navigation
+
+- [x] Search local topic labels with case-insensitive substring matching and prefix priority.
+- [x] Filter suggestions by category and support pointer selection, /, arrows, Enter and Escape.
+- [x] Route results through UniverseEngine.selectTopic for camera travel, history and panel updates.
+
+TopicSearch.vue reads the local graph and emits a node ID to UniverseCanvas.client.vue. The native modal isolates keyboard events from graph shortcuts. Results are computed on query or category changes, outside the render loop.
+
+Production build and isolated search checks passed. Chrome at 390 × 844 with throttled animation frames verified suggestions, category filtering, keyboard selection, Escape and Backspace. A second Chrome run with normal animation scheduling confirmed that the visible selected label settled near the viewport center and matched the panel after Neuroscience → Linear Algebra → Backspace. Ignore pooled labels with zero opacity when checking selection. Physical touch and landscape checks remain pending.
+
 ---
 
 ## 26. Development roadmap
-
-### v0.8.0 — Search & Global Navigation
-
-Goals:
-
-- Global knowledge search.
-- Search suggestions.
-- Keyboard navigation.
-- Category filtering.
-- Jump to selected search results.
-- Camera travel to discovered concepts.
-- Search-driven graph exploration.
 
 ### v0.9.0 — External Knowledge Integration
 
@@ -2111,11 +2118,11 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Implement v0.8.0 — Search & Global Navigation.**
+**Plan v0.9.0 — External Knowledge Integration.**
 
 After successful verification:
 
-Plan external knowledge integration as a separate milestone.
+Wait for an explicit integration task before adding any external service.
 
 Preserve the existing rendering architecture throughout these milestones.
 

@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.7.1-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.8.0-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -25,13 +25,15 @@ What if exploring knowledge felt less like navigating a list of search results a
 
 The project has evolved from a procedural 3D environment into a working **spatial knowledge graph**, combining a force-directed layout, category-based clusters, custom GPU shaders, and animated connections within a neural-inspired universe.
 
-The current graph uses predefined knowledge data. Search and integration with external knowledge sources are upcoming milestones.
+The current graph uses predefined knowledge data. Search runs locally. External knowledge integration is planned.
 
 ## Current preview
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.6 — Interactive Knowledge Graph" width="100%">
 
-## What works today — v0.7.1
+## What works today — v0.8.0
+
+Choose **Search** or press **/** to browse topics. Type part of a name and optionally filter by category. Use ↑ and ↓ to highlight a result and Enter to travel to it, or tap a result. Escape dismisses search while preserving the current topic. Backspace outside search returns to the previous topic.
 
 ### Interaction
 
@@ -70,7 +72,7 @@ Selecting a topic opens a panel with its category, description, related topics a
 - **HDR emission and post-processing** using `EffectComposer`, `RenderPass`, `UnrealBloomPass`, and `OutputPass`.
 - **Centralized visual configuration** for scene appearance, colors, particles, glow, bloom, and animation parameters.
 
-The current version is a **working visual knowledge graph prototype**, not yet a searchable knowledge database. Energy pulses are a visual representation of connections, not a simulation of actual information transfer.
+The current version is a **working visual knowledge graph prototype** with local topic search. Energy pulses are a visual representation of connections, not a simulation of actual information transfer.
 
 ## Technology stack
 
@@ -96,6 +98,7 @@ synapse/
 │   ├── components/
 │   │   └── universe/
 │   │       ├── NavigationGuide.vue
+│   │       ├── TopicSearch.vue
 │   │       ├── TopicPanel.vue
 │   │       └── UniverseCanvas.client.vue
 │   ├── pages/
@@ -233,7 +236,11 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 - [x] v0.7.0 — Knowledge Information Panel
 - [x] v0.7.1 — Related Topics Navigation
 
-Later milestones cover search (v0.8) and external data (v0.9).
+### v0.8 — Search & Global Navigation
+
+- [x] v0.8.0 — Search local topics by name and category, then navigate to a result.
+
+External knowledge integration is planned for v0.9.
 
 ### Long-term direction
 
@@ -281,9 +288,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.7.1 — Related Topics Navigation.
+**Current milestone:** v0.8.0 — Search & Global Navigation.
 
-**Next milestone:** v0.8.0 — Search & Global Navigation.
+**Next milestone:** v0.9.0 — External Knowledge Integration.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 
