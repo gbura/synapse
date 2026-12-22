@@ -9,6 +9,42 @@ const containerRef = useTemplateRef<HTMLElement | null>('containerRef');
 
 const topic = shallowRef<TopicDetails | null>(null);
 
+const storageKey = 'synapse.savedTopics.v1';
+
+const savedIds = shallowRef<Set<string>>(new Set());
+const sessionOnly = ref(false);
+
+function loadSavedTopics() {
+    try {
+        const ids: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+
+        if (Array.isArray(ids)) {
+            savedIds.value = new Set(ids.filter((id): id is string => typeof id === 'string'));
+        }
+    } catch {
+        sessionOnly.value = true;
+    }
+}
+
+function toggleSaved(id: string) {
+    const next = new Set(savedIds.value);
+
+    if (next.has(id)) {
+        next.delete(id);
+    } else {
+        next.add(id);
+    }
+
+    savedIds.value = next;
+
+    try {
+        localStorage.setItem(storageKey, JSON.stringify([...next]));
+        sessionOnly.value = false;
+    } catch {
+        sessionOnly.value = true;
+    }
+}
+
 let engine: UniverseEngine | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
@@ -16,6 +52,8 @@ onMounted(() => {
     if (!containerRef.value) {
         return;
     }
+
+    loadSavedTopics();
 
     engine = new UniverseEngine(containerRef.value, (details) => {
         topic.value = details;
@@ -40,12 +78,15 @@ onBeforeUnmount(() => {
 
 <template>
     <div ref="containerRef" class="universe-canvas" />
-    <TopicSearch @select="engine?.selectTopic($event)" />
+    <TopicSearch :saved-ids="savedIds" @select="engine?.selectTopic($event)" />
     <Transition name="topic" mode="out-in">
         <TopicPanel
             v-if="topic"
             :key="topic.node.id"
             :topic="topic"
+            :saved="savedIds.has(topic.node.id)"
+            :session-only="sessionOnly"
+            @toggle-saved="toggleSaved"
             @select="engine?.selectTopic($event)"
             @back="engine?.goBack()"
             @close="engine?.clearSelection()"

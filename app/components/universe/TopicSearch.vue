@@ -2,6 +2,8 @@
 import { knowledgeGraph } from '~~/data/knowledgeGraph';
 import { VISUAL_CONFIG } from '~~/engine/config/visual';
 
+const props = defineProps<{ savedIds: ReadonlySet<string> }>();
+
 const emit = defineEmits<{ select: [id: string] }>();
 
 const categories = [...new Set(knowledgeGraph.nodes.map((node) => node.category))].sort();
@@ -11,12 +13,16 @@ const input = useTemplateRef<HTMLInputElement>('input');
 
 const query = ref('');
 const category = ref('');
+const savedOnly = ref(false);
 const active = ref(0);
 
 const results = computed(() => {
     const term = query.value.trim().toLowerCase();
     const matches = knowledgeGraph.nodes.filter(
-        (node) => (!category.value || node.category === category.value) && node.label.toLowerCase().includes(term),
+        (node) =>
+            (!savedOnly.value || props.savedIds.has(node.id)) &&
+            (!category.value || node.category === category.value) &&
+            node.label.toLowerCase().includes(term),
     );
 
     return matches.sort(
@@ -32,6 +38,7 @@ watch(results, () => {
 });
 
 function openSearch() {
+    savedOnly.value = false;
     query.value = '';
     category.value = '';
     active.value = 0;
@@ -145,15 +152,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
             />
             <button aria-label="Close search" class="size-11 text-xl" @click="dialog?.close()">×</button>
         </div>
-        <select
-            v-model="category"
-            aria-label="Category"
-            class="my-2 h-11 w-full rounded-lg bg-slate-900 px-2 text-sm capitalize"
-            @change="input?.focus()"
-        >
-            <option value="">All categories</option>
-            <option v-for="name in categories" :key="name" :value="name">{{ name }}</option>
-        </select>
+        <div class="flex items-center gap-2">
+            <button
+                type="button"
+                class="h-11 shrink-0 rounded-lg border border-cyan-200/25 px-3 text-sm text-cyan-100 aria-pressed:bg-cyan-200/20"
+                :aria-pressed="savedOnly"
+                @click="
+                    savedOnly = !savedOnly;
+                    input?.focus();
+                "
+            >
+                Saved
+            </button>
+            <select
+                v-model="category"
+                aria-label="Category"
+                class="my-2 h-11 w-full rounded-lg bg-slate-900 px-2 text-sm capitalize"
+                @change="input?.focus()"
+            >
+                <option value="">All categories</option>
+                <option v-for="name in categories" :key="name" :value="name">{{ name }}</option>
+            </select>
+        </div>
         <ul
             id="topic-results"
             role="listbox"
@@ -169,14 +189,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
                 class="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-sm hover:bg-white/10 aria-selected:bg-cyan-300/15"
                 @click="choose(index)"
             >
-                {{ node.label }}
+                <span
+                    >{{ node.label
+                    }}<span v-if="props.savedIds.has(node.id)" class="ml-2 text-xs text-cyan-200">Saved</span></span
+                >
                 <span class="text-xs capitalize" :style="{ color: VISUAL_CONFIG.categories[node.category] }">{{
                     node.category
                 }}</span>
             </li>
         </ul>
         <p v-if="!results.length" role="status" class="p-3 text-sm text-slate-300">
-            No matching topics. Try another name or category.
+            {{
+                savedOnly && !query.trim() && !category
+                    ? 'No saved topics yet. Open a topic and choose Save topic.'
+                    : 'No matching topics. Try another name or category, or clear filters.'
+            }}
+            <button type="button" class="mt-2 block text-cyan-200 underline" @click="openSearch">Clear filters</button>
         </p>
     </dialog>
 </template>

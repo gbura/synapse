@@ -199,6 +199,7 @@ synapse/
 │   └── knowledgeGraph.ts
 │
 ├── docs/
+│   ├── PRODUCT_DISCOVERY.md
 │   └── PRODUCT_VISION.md
 │
 ├── engine/
@@ -1808,13 +1809,19 @@ TopicSearch.vue reads the local graph and emits a node ID to UniverseCanvas.clie
 
 Production build and isolated search checks passed. Chrome at 390 × 844 with throttled animation frames verified suggestions, category filtering, keyboard selection, Escape and Backspace. A second Chrome run with normal animation scheduling confirmed that the visible selected label settled near the viewport center and matched the panel after Neuroscience → Linear Algebra → Backspace. Ignore pooled labels with zero opacity when checking selection. Physical touch and landscape checks remain pending.
 
+#### v0.8.1 — Saved Topics
+
+UniverseCanvas.client.vue owns the saved ID set and persists it under synapse.savedTopics.v1 in localStorage. TopicPanel toggles bookmarks and warns on storage failure. TopicSearch combines Saved with text and category filters. Selection still uses UniverseEngine.selectTopic.
+
+TopicPanel also displays a short definition with an underlined keyword, an example and a collapsible recall question. Keep the optional KnowledgeNode.lesson keyword verbatim in the description. Nodes without a lesson show the description alone. Chrome verified the Neural Networks panel at 390 × 844, 844 × 390 and 1440 × 900 and a collapsed answer after navigating to Artificial Intelligence.
+
+Production build passed. Chrome verified save, reload, opening Neuroscience from Saved, removal, reload, empty state and clearing filters. Physical touch and storage failure checks remain pending.
+
 ---
 
 ## 26. Development roadmap
 
-### v0.8.1 — Product Discovery & UX Architecture
-
-Identify the first audience, test the current exploration flow and prioritize interface improvements. Preserve the 3D node design. The [product vision](./docs/PRODUCT_VISION.md) records the proposed design and feature sequence. Later versions are provisional.
+Follow the [product priorities](./docs/PRODUCT_DISCOVERY.md) and preserve the 3D node design. The next feature is a concrete explanation for each relationship.
 
 ### v0.9.0 — External Knowledge Integration
 
@@ -2125,9 +2132,9 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Plan v0.8.1 — Product Discovery & UX Architecture.**
+**Explain why related topics connect.**
 
-Start with [the product vision](./docs/PRODUCT_VISION.md). Prepare a usability test and define the first user flows before redesigning the interface. Keep untested assumptions separate from research findings.
+Use the local graph and preserve direction when displaying a relationship from either topic. Continue with implementation and engineering checks. Participant studies are outside the current plan.
 
 Wait for an explicit integration task before adding any external service.
 

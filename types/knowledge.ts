@@ -6,6 +6,12 @@ export interface KnowledgeNode {
     id: string;
     label: string;
     description: string;
+    lesson?: {
+        keyword: string;
+        example: string;
+        question: string;
+        answer: string;
+    };
     wikipediaUrl?: string;
     category: KnowledgeCategory;
     importance: number;

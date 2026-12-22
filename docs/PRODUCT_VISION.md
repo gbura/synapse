@@ -28,7 +28,7 @@ The distinctive benefit to test is **keeping the surrounding context visible whi
 | Student or self-directed learner | Identify a prerequisite and understand why it matters               | Resume a learning path and check progress         |
 | Teacher or explainer             | Find a clear sequence of examples with sources                      | Reopen a collection and share a route with others |
 
-Start with curious visitors and independent learners. A first visit should work without an account. Test whether people want to save or resume a route before investing in profiles and personalized recommendations.
+Start with curious visitors and independent learners. A first visit should work without an account. Start with local bookmarks before investing in profiles and personalized recommendations.
 
 ## What to preserve and what to redesign
 
@@ -45,29 +45,21 @@ Start with curious visitors and independent learners. A first visit should work 
 2. **5–15 seconds.** They find Neural Networks by name and see a short explanation with related topics.
 3. **15–30 seconds.** They follow the link to Linear Algebra, learn why it matters and can return to Neural Networks without getting lost.
 
-These timings are design targets. Test them with new visitors before treating them as achievable.
-
-## Product discovery comes next
-
-Use v0.8.0 as a baseline. Observe a few first-time visitors on desktop and mobile before explaining the controls. Ask them to find Neural Networks, discover what mathematics it uses, explain the connection and return to their starting point. Then let them explore freely.
-
-Record time to first useful topic, wrong turns, requests for help, successful returns and whether the visitor can explain the relationship accurately. Ask what they would want to revisit. A stated intention to return is weaker evidence than an actual repeat visit.
-
-Compare the current experience with a prototype using the same topics and a simple text list. Check where the map improves understanding and where it slows people down. Use the findings to select a primary audience, prioritize user flows, sketch the interface and define acceptance criteria for the redesign. Record observations separately from assumptions.
+These timings are design targets. They are not measured results.
 
 ## Candidate roadmap
 
-Only v0.8.0 is implemented in this sequence. Later versions describe possible scope and order, subject to discovery and technical validation.
+The first two milestones in this sequence are implemented. Later versions describe possible scope and order, subject to discovery and technical validation.
 
 | Stage         | Candidate work                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------- |
 | v0.8.0        | Local search, suggestions, category filtering, keyboard and graph navigation                |
-| v0.8.1        | Product discovery, audience priorities and UX flows                                         |
+| v0.8.1        | Local bookmarks and saved-topic navigation                                                  |
 | v0.8.2–v0.8.5 | Design system, global interface, search and topic panel redesign                            |
 | v0.9          | Evaluate external sources, attribution and data quality                                     |
 | v0.10–v0.11   | Expand neighborhoods on demand, group concepts and reveal detail with zoom                  |
 | v0.12         | Explain paths between topics and compare concepts                                           |
-| v0.13         | Bookmarks, collections and persistent exploration history                                   |
+| v0.13         | Collections and persistent exploration history                                              |
 | v0.14–v0.15   | Guided learning, open discovery and optional personalization                                |
 | v1.0          | Consider public release after usability, accessibility, data quality and performance checks |
 

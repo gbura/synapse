@@ -9,7 +9,7 @@
 _From a procedural neural landscape to a navigable graph of connected ideas._
 
 ![Status](https://img.shields.io/badge/status-active%20development-42e8d5?style=flat-square)
-![Version](https://img.shields.io/badge/version-v0.8.0-1d2939?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.8.1-1d2939?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
@@ -27,13 +27,17 @@ The project has evolved from a procedural 3D environment into a working **spatia
 
 The current graph uses predefined knowledge data. Search runs locally. External knowledge integration is planned.
 
-[Product vision and discovery plan](./docs/PRODUCT_VISION.md) explains who SYNAPSE could help, why visitors might return and how we plan to test those assumptions.
+[Product vision](./docs/PRODUCT_VISION.md) explains who SYNAPSE could help, why visitors might return and what we plan to build.
 
 ## Current preview
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.6 — Interactive Knowledge Graph" width="100%">
 
-## What works today — v0.8.0
+## What works today — v0.8.1
+
+Each topic includes a plain-language definition with an underlined key phrase, a concrete example and a **Quick check** question. Try answering before expanding it.
+
+Choose **Save topic** in the panel. Use **Search → Saved** to return after reopening the site in the same browser. Press **Saved** in the panel to remove a bookmark. Clearing site data removes your bookmarks.
 
 Choose **Search** or press **/** to browse topics. Type part of a name and optionally filter by category. Use ↑ and ↓ to highlight a result and Enter to travel to it, or tap a result. Escape dismisses search while preserving the current topic. Backspace outside search returns to the previous topic.
 
@@ -107,6 +111,7 @@ synapse/
 │   │   └── index.vue
 │   └── assets/
 ├── docs/
+│   ├── PRODUCT_DISCOVERY.md
 │   └── PRODUCT_VISION.md
 │
 ├── engine/
@@ -245,7 +250,9 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 
 - [x] v0.8.0 — Search local topics by name and category, then navigate to a result.
 
-Product discovery and interface design come next. External knowledge integration remains planned for v0.9.
+- [x] v0.8.1 — Saved Topics
+
+See [product priorities](./docs/PRODUCT_DISCOVERY.md) for the next steps. External knowledge integration remains planned for v0.9.
 
 ### Long-term direction
 
@@ -293,9 +300,9 @@ The project is developed incrementally: each milestone introduces a small set of
 
 SYNAPSE is an **independent project in active development**.
 
-**Current milestone:** v0.8.0 — Search & Global Navigation.
+**Current milestone:** v0.8.1 — Saved Topics.
 
-**Next milestone:** v0.8.1 — Product Discovery & UX Architecture.
+**Next priority:** Explain why related topics connect.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 
