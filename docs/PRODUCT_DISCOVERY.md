@@ -8,11 +8,14 @@ Open a topic, choose **Save topic**, then reopen it through **Search → Saved**
 
 Bookmarks live in browser storage on this device. Clearing site data removes them. There is no account or cross-device sync. When storage is unavailable, the panel warns that changes are temporary.
 
+## Understand why topics connect
+
+All ten local edges include a short explanation. The label changes with direction while the explanation stays the same.
+
 ## Next priorities
 
-1. **Understand why two topics connect.** Start with Neural Networks and Linear Algebra. The current panel says “Depends on”. Add one concrete explanation per relation and show the same factual meaning from either direction. For example, a neural network layer multiplies a vector of inputs by a matrix of weights.
-2. **Find a way back.** Make saved topics, the previous topic and the overview easy to distinguish on desktop and mobile. Consider recent topics separately from intentional saves.
-3. **Explore without a query.** Offer a starting topic and a short route through related ideas. Preserve manual exploration and avoid treating every relationship as a prerequisite.
+1. **Find a way back.** Make saved topics, the previous topic and the overview easy to distinguish on desktop and mobile. Consider recent topics separately from intentional saves.
+2. **Explore without a query.** Offer a starting topic and a short route through related ideas. Preserve manual exploration and avoid treating every relationship as a prerequisite.
 
 ## Engineering checks
 

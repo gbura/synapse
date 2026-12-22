@@ -1815,13 +1815,15 @@ UniverseCanvas.client.vue owns the saved ID set and persists it under synapse.sa
 
 TopicPanel also displays a short definition with an underlined keyword, an example and a collapsible recall question. Keep the optional KnowledgeNode.lesson keyword verbatim in the description. Nodes without a lesson show the description alone. Chrome verified the Neural Networks panel at 390 × 844, 844 × 390 and 1440 × 900 and a collapsed answer after navigating to Artificial Intelligence.
 
+Each KnowledgeEdge carries a required explanation. UniverseEngine passes it through TopicDetails. TopicPanel keeps the explanation independent of the direction label. Chrome at 390 × 844 verified Neural Networks → Linear Algebra and Backspace with both labels and no horizontal overflow.
+
 Production build passed. Chrome verified save, reload, opening Neuroscience from Saved, removal, reload, empty state and clearing filters. Physical touch and storage failure checks remain pending.
 
 ---
 
 ## 26. Development roadmap
 
-Follow the [product priorities](./docs/PRODUCT_DISCOVERY.md) and preserve the 3D node design. The next feature is a concrete explanation for each relationship.
+Follow the [product priorities](./docs/PRODUCT_DISCOVERY.md) and preserve the 3D node design. Prioritize clear navigation between saved topics, the previous topic and the overview.
 
 ### v0.9.0 — External Knowledge Integration
 
@@ -2132,9 +2134,9 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Explain why related topics connect.**
+**Make saved topics, the previous topic and the overview easier to find.**
 
-Use the local graph and preserve direction when displaying a relationship from either topic. Continue with implementation and engineering checks. Participant studies are outside the current plan.
+Preserve the current 3D node appearance and selection history. Continue with implementation and engineering checks. Participant studies are outside the current plan.
 
 Wait for an explicit integration task before adding any external service.
 

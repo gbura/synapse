@@ -21,6 +21,7 @@ export interface KnowledgeEdge {
     source: string;
     target: string;
     relation: KnowledgeRelation;
+    explanation: string;
     weight: number;
 }
 
@@ -32,5 +33,5 @@ export interface KnowledgeGraph {
 export interface TopicDetails {
     node: KnowledgeNode;
     previous: KnowledgeNode | undefined;
-    related: { node: KnowledgeNode; relation: KnowledgeRelation; incoming: boolean }[];
+    related: { node: KnowledgeNode; relation: KnowledgeRelation; explanation: string; incoming: boolean }[];
 }

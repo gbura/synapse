@@ -146,60 +146,77 @@ export const knowledgeGraph: KnowledgeGraph = {
             source: 'linear-algebra',
             target: 'mathematics',
             relation: 'part-of',
+            explanation: 'Linear algebra is the branch of mathematics that studies vectors and linear transformations.',
             weight: 1,
         },
         {
             source: 'physics',
             target: 'mathematics',
             relation: 'depends-on',
+            explanation:
+                'Physicists use equations to predict motion, such as how far a ball will travel in one second.',
             weight: 0.95,
         },
         {
             source: 'neuroscience',
             target: 'biology',
             relation: 'part-of',
+            explanation:
+                'Neuroscience studies the nervous system, including how living cells called neurons pass signals to one another.',
             weight: 0.9,
         },
         {
             source: 'artificial-intelligence',
             target: 'computer-science',
             relation: 'part-of',
+            explanation:
+                'AI is a field of computer science that develops algorithms for tasks such as planning a route.',
             weight: 0.95,
         },
         {
             source: 'neural-networks',
             target: 'artificial-intelligence',
             relation: 'part-of',
+            explanation:
+                'Neural networks are one way to build AI systems that recognize patterns, such as handwritten digits.',
             weight: 0.9,
         },
         {
             source: 'neural-networks',
             target: 'linear-algebra',
             relation: 'depends-on',
+            explanation:
+                'A neural network layer can multiply a vector of inputs by a matrix of weights. Both are tools of linear algebra.',
             weight: 0.95,
         },
         {
             source: 'neuroscience',
             target: 'neural-networks',
             relation: 'influences',
+            explanation: 'The way neurons combine incoming signals inspired the design of artificial neural networks.',
             weight: 0.8,
         },
         {
             source: 'computer-science',
             target: 'mathematics',
             relation: 'depends-on',
+            explanation:
+                'Computer scientists use mathematical logic to check whether an algorithm always gives the right answer.',
             weight: 0.9,
         },
         {
             source: 'philosophy',
             target: 'artificial-intelligence',
             relation: 'related-to',
+            explanation:
+                'When an AI system makes a decision, philosophy helps us ask what would make that decision fair.',
             weight: 0.6,
         },
         {
             source: 'biology',
             target: 'physics',
             relation: 'related-to',
+            explanation: 'The physics of fluid flow helps explain how blood moves through vessels.',
             weight: 0.65,
         },
     ],

@@ -135,7 +135,12 @@ export class UniverseEngine {
                 const topic = nodes[neighbor];
 
                 if (topic) {
-                    related.push({ node: topic, relation: edge.relation, incoming: edge.target === node.id });
+                    related.push({
+                        node: topic,
+                        relation: edge.relation,
+                        explanation: edge.explanation,
+                        incoming: edge.target === node.id,
+                    });
                 }
             });
             const previousId = this.navigation.previousTopic();

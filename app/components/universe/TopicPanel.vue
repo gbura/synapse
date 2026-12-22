@@ -106,7 +106,7 @@ const relations: Record<KnowledgeRelation, { outgoing: string; incoming: string 
         <section v-if="topic.related.length" class="mt-4 border-t border-white/10 pt-4">
             <h3 class="text-[11px] font-medium uppercase tracking-[0.15em] text-slate-300">Related topics</h3>
             <ul class="mt-2 space-y-2 text-sm">
-                <li v-for="{ node, relation, incoming } in topic.related" :key="node.id">
+                <li v-for="{ node, relation, incoming, explanation } in topic.related" :key="node.id">
                     <button
                         type="button"
                         class="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-left transition-colors hover:border-white/25 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-(--accent)"
@@ -120,7 +120,8 @@ const relations: Record<KnowledgeRelation, { outgoing: string; incoming: string 
                             <span class="block text-xs text-slate-300"
                                 >{{ incoming ? relations[relation].incoming : relations[relation].outgoing }}
                             </span>
-                            {{ node.label }}
+                            <span class="block text-base font-semibold">{{ node.label }}</span>
+                            <span class="mt-1 block leading-relaxed text-slate-200">{{ explanation }}</span>
                         </span>
                         <span aria-hidden="true" class="text-slate-300 group-hover:text-white">&rarr;</span>
                     </button>
