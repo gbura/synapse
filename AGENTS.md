@@ -198,6 +198,9 @@ synapse/
 ├── data/
 │   └── knowledgeGraph.ts
 │
+├── docs/
+│   └── PRODUCT_VISION.md
+│
 ├── engine/
 │   ├── config/
 │   │   └── visual.ts
@@ -1809,6 +1812,10 @@ Production build and isolated search checks passed. Chrome at 390 × 844 with th
 
 ## 26. Development roadmap
 
+### v0.8.1 — Product Discovery & UX Architecture
+
+Identify the first audience, test the current exploration flow and prioritize interface improvements. Preserve the 3D node design. The [product vision](./docs/PRODUCT_VISION.md) records the proposed design and feature sequence. Later versions are provisional.
+
 ### v0.9.0 — External Knowledge Integration
 
 Goals:
@@ -2118,9 +2125,9 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Plan v0.9.0 — External Knowledge Integration.**
+**Plan v0.8.1 — Product Discovery & UX Architecture.**
 
-After successful verification:
+Start with [the product vision](./docs/PRODUCT_VISION.md). Prepare a usability test and define the first user flows before redesigning the interface. Keep untested assumptions separate from research findings.
 
 Wait for an explicit integration task before adding any external service.
 
@@ -2252,7 +2259,7 @@ Documentation maintenance is part of the definition of done.
 At the beginning of each new development session:
 
 1. Read `AGENTS.md`.
-2. Review the current development status.
+2. Read [the product vision](./docs/PRODUCT_VISION.md) and review the current development status.
 3. Review the current priority.
 4. Inspect the relevant implementation files.
 5. Check the Git working tree.

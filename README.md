@@ -27,6 +27,8 @@ The project has evolved from a procedural 3D environment into a working **spatia
 
 The current graph uses predefined knowledge data. Search runs locally. External knowledge integration is planned.
 
+[Product vision and discovery plan](./docs/PRODUCT_VISION.md) explains who SYNAPSE could help, why visitors might return and how we plan to test those assumptions.
+
 ## Current preview
 
 <img src="./public/preview/synapse-preview.png" alt="SYNAPSE v0.6 — Interactive Knowledge Graph" width="100%">
@@ -104,6 +106,9 @@ synapse/
 │   ├── pages/
 │   │   └── index.vue
 │   └── assets/
+├── docs/
+│   └── PRODUCT_VISION.md
+│
 ├── engine/
 │   ├── config/
 │   │   └── visual.ts
@@ -240,7 +245,7 @@ These choices establish a foundation for scaling the scene. Large-graph benchmar
 
 - [x] v0.8.0 — Search local topics by name and category, then navigate to a result.
 
-External knowledge integration is planned for v0.9.
+Product discovery and interface design come next. External knowledge integration remains planned for v0.9.
 
 ### Long-term direction
 
@@ -290,7 +295,7 @@ SYNAPSE is an **independent project in active development**.
 
 **Current milestone:** v0.8.0 — Search & Global Navigation.
 
-**Next milestone:** v0.9.0 — External Knowledge Integration.
+**Next milestone:** v0.8.1 — Product Discovery & UX Architecture.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 
