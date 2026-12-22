@@ -2,11 +2,14 @@
 import { UniverseEngine } from '~~/engine/core/UniverseEngine';
 
 import type { TopicDetails } from '~~/types/knowledge';
+import type { DiscoveryPath } from '~~/data/discoveryPaths';
+import DiscoveryMenu from './DiscoveryMenu.vue';
 import TopicSearch from './TopicSearch.vue';
 import TopicPanel from './TopicPanel.vue';
 
 const containerRef = useTemplateRef<HTMLElement | null>('containerRef');
 
+const path = shallowRef<DiscoveryPath | null>(null);
 const topic = shallowRef<TopicDetails | null>(null);
 
 const storageKey = 'synapse.savedTopics.v1';
@@ -48,6 +51,17 @@ function toggleSaved(id: string) {
 let engine: UniverseEngine | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
+function startPath(route: DiscoveryPath) {
+    const first = route.steps[0];
+
+    if (!first) {
+        return;
+    }
+
+    path.value = route;
+    engine?.selectTopic(first.node.id);
+}
+
 onMounted(() => {
     if (!containerRef.value) {
         return;
@@ -56,6 +70,10 @@ onMounted(() => {
     loadSavedTopics();
 
     engine = new UniverseEngine(containerRef.value, (details) => {
+        if (!details || !path.value?.steps.some(({ node }) => node.id === details.node.id)) {
+            path.value = null;
+        }
+
         topic.value = details;
     });
     engine.start();
@@ -78,12 +96,16 @@ onBeforeUnmount(() => {
 
 <template>
     <div ref="containerRef" class="universe-canvas" />
-    <TopicSearch :saved-ids="savedIds" @select="engine?.selectTopic($event)" />
+    <TopicSearch :saved-ids="savedIds" @select="engine?.selectTopic($event)">
+        <DiscoveryMenu @start="startPath" />
+    </TopicSearch>
     <Transition name="topic" mode="out-in">
         <TopicPanel
             v-if="topic"
             :key="topic.node.id"
             :topic="topic"
+            :path="path"
+            @leave-path="path = null"
             :saved="savedIds.has(topic.node.id)"
             :session-only="sessionOnly"
             @toggle-saved="toggleSaved"

@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import type { DiscoveryPath } from '~~/data/discoveryPaths';
 import type { KnowledgeRelation, TopicDetails } from '~~/types/knowledge';
 import { VISUAL_CONFIG } from '~~/engine/config/visual';
 
-const props = defineProps<{ topic: TopicDetails; saved: boolean; sessionOnly: boolean }>();
-defineEmits<{ toggleSaved: [id: string]; close: []; select: [id: string]; back: [] }>();
+const props = defineProps<{ topic: TopicDetails; path: DiscoveryPath | null; saved: boolean; sessionOnly: boolean }>();
+defineEmits<{ leavePath: []; toggleSaved: [id: string]; close: []; select: [id: string]; back: [] }>();
+
+const stepIndex = computed(() => props.path?.steps.findIndex(({ node }) => node.id === props.topic.node.id) ?? -1);
+const nextStep = computed(() => props.path?.steps[stepIndex.value + 1]);
 
 const definition = computed(() => {
     const { description, lesson } = props.topic.node;
@@ -35,24 +39,39 @@ const relations: Record<KnowledgeRelation, { outgoing: string; incoming: string 
         :style="{ '--accent': VISUAL_CONFIG.categories[topic.node.category] }"
         class="topic-panel absolute z-10 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#071120fa] p-5 text-slate-100 shadow-2xl backdrop-blur-md"
     >
-        <button
-            type="button"
-            aria-label="Close topic and return to overview"
-            class="absolute right-2 top-2 grid size-11 cursor-pointer place-items-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white"
-            @click="$emit('close')"
+        <nav
+            aria-label="Topic navigation"
+            class="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between gap-2 border-b border-white/10 bg-[#071120] px-3 py-1 text-sm text-cyan-100"
         >
-            <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M3 3l10 10M13 3 3 13" />
-            </svg>
-        </button>
-        <button
-            v-if="topic.previous"
-            type="button"
-            class="mb-2 flex min-h-11 max-w-[85%] cursor-pointer items-center gap-2 text-sm text-slate-300 hover:text-white"
-            @click="$emit('back')"
-        >
-            <span aria-hidden="true">&larr;</span> Back to {{ topic.previous.label }}
-        </button>
+            <button
+                v-if="topic.previous"
+                type="button"
+                class="flex min-h-11 min-w-0 items-center gap-1 rounded-lg px-2 hover:bg-white/10"
+                :title="'Back to ' + topic.previous.label"
+                @click="$emit('back')"
+            >
+                <span aria-hidden="true">←</span>
+                <span class="truncate">Back to {{ topic.previous.label }}</span>
+            </button>
+            <button
+                type="button"
+                class="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 hover:bg-white/10"
+                aria-label="Overview — close topic and return to the full graph"
+                @click="$emit('close')"
+            >
+                Overview
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                >
+                    <path d="M3 3l10 10M13 3 3 13" />
+                </svg>
+            </button>
+        </nav>
         <p class="flex items-center gap-2 pr-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-(--accent)">
             <span class="size-2 rounded-full bg-current shadow-[0_0_10px_currentColor]" />{{ topic.node.category }}
         </p>
@@ -67,6 +86,32 @@ const relations: Record<KnowledgeRelation, { outgoing: string; incoming: string 
                 >{{ definition.term }}</strong
             >{{ definition.after }}
         </p>
+        <section
+            v-if="path && stepIndex >= 0"
+            aria-label="Guided path"
+            class="mt-4 rounded-xl border border-cyan-200/25 bg-cyan-950/40 px-3 pb-3 text-sm"
+        >
+            <div class="flex items-center justify-between text-cyan-200">
+                <span aria-live="polite">Step {{ stepIndex + 1 }} of {{ path.steps.length }}</span>
+                <button class="min-h-11 px-2 underline" type="button" @click="$emit('leavePath')">
+                    {{ nextStep ? 'Exit path' : 'Finish' }}
+                </button>
+            </div>
+            <h3 class="font-semibold">{{ path.title }}</h3>
+            <template v-if="nextStep">
+                <p class="my-2 leading-6 text-slate-200">{{ path.steps[stepIndex]?.explanation }}</p>
+                <button
+                    type="button"
+                    class="min-h-11 w-full rounded-lg bg-cyan-200 px-2 font-semibold text-slate-950 hover:bg-cyan-100"
+                    @click="$emit('select', nextStep.node.id)"
+                >
+                    Next → {{ nextStep.node.label }}
+                </button>
+            </template>
+            <p v-else class="mt-2 text-slate-200">
+                End of path. Keep exploring from here or choose another path in Discover.
+            </p>
+        </section>
         <template v-if="topic.node.lesson">
             <section class="mt-4 rounded-r-xl border-l-2 border-(--accent) bg-white/5 px-4 py-3">
                 <h3 class="text-xs font-semibold uppercase tracking-widest text-(--accent)">Example</h3>
@@ -142,6 +187,7 @@ const relations: Record<KnowledgeRelation, { outgoing: string; incoming: string 
 
 <style scoped>
 .topic-panel {
+    scroll-padding-top: 4rem;
     right: 2rem;
     top: 50%;
     translate: 0 -50%;

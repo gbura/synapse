@@ -4,7 +4,7 @@ Build features around tasks a visitor can finish. Validate each change against t
 
 ## Return to a useful topic · v0.8.1
 
-Open a topic, choose **Save topic**, then reopen it through **Search → Saved**. Toggle **Saved** in the topic panel to remove it. Saved results support the existing category filter, partial names and keyboard navigation.
+Open a topic, choose **Save topic**, then reopen it through **Saved** beside Search. Toggle **Saved** in the topic panel to remove it. Saved results support the existing category filter, partial names and keyboard navigation.
 
 Bookmarks live in browser storage on this device. Clearing site data removes them. There is no account or cross-device sync. When storage is unavailable, the panel warns that changes are temporary.
 
@@ -12,10 +12,17 @@ Bookmarks live in browser storage on this device. Clearing site data removes the
 
 All ten local edges include a short explanation. The label changes with direction while the explanation stays the same.
 
-## Next priorities
+## Find a way back
 
-1. **Find a way back.** Make saved topics, the previous topic and the overview easy to distinguish on desktop and mobile. Consider recent topics separately from intentional saves.
-2. **Explore without a query.** Offer a starting topic and a short route through related ideas. Preserve manual exploration and avoid treating every relationship as a prerequisite.
+The sticky panel header keeps Back to and Overview available while reading. The global Saved button opens the filtered search dialog directly.
+
+## Explore without a query
+
+Discover offers three routes through the local graph covering math and AI, the biological inspiration for neural networks, and fairness in AI. Each step explains the link to the next topic. A route is an exploration order, not a prerequisite chain. Progress lasts until the visitor exits, leaves the route or reloads.
+
+## Next priority
+
+Define consistent type, spacing, focus states and contrast across search, navigation and topic panels while keeping the current 3D node design.
 
 ## Engineering checks
 

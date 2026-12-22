@@ -188,6 +188,7 @@ synapse/
 │   ├── components/
 │   │   └── universe/
 │   │       ├── NavigationGuide.vue
+│   │       ├── DiscoveryMenu.vue
 │   │       ├── TopicSearch.vue
 │   │       ├── TopicPanel.vue
 │   │       └── UniverseCanvas.client.vue
@@ -196,6 +197,7 @@ synapse/
 │   └── app.vue
 │
 ├── data/
+│   ├── discoveryPaths.ts
 │   └── knowledgeGraph.ts
 │
 ├── docs/
@@ -1817,13 +1819,17 @@ TopicPanel also displays a short definition with an underlined keyword, an examp
 
 Each KnowledgeEdge carries a required explanation. UniverseEngine passes it through TopicDetails. TopicPanel keeps the explanation independent of the direction label. Chrome at 390 × 844 verified Neural Networks → Linear Algebra and Backspace with both labels and no horizontal overflow.
 
+The global Saved button opens TopicSearch with the saved filter enabled. TopicPanel keeps Back to and Overview sticky while scrolling. Chrome verified the header position at 390 × 844, 844 × 390 and 1440 × 900, plus back, overview and opening a bookmark from the global button.
+
+DiscoveryMenu opens three curated paths from data/discoveryPaths.ts. Paths resolve local nodes and check each edge in either direction at module initialization. UniverseCanvas tracks the active path and clears it on overview or selection outside that path. TopicPanel derives the step from the current node ID. Keep node IDs unique within each path. Finish and Exit path retain the selected topic. Chrome verified all three routes at 390 × 844, 844 × 390 and 1440 × 900 respectively, plus Backspace and off-path navigation.
+
 Production build passed. Chrome verified save, reload, opening Neuroscience from Saved, removal, reload, empty state and clearing filters. Physical touch and storage failure checks remain pending.
 
 ---
 
 ## 26. Development roadmap
 
-Follow the [product priorities](./docs/PRODUCT_DISCOVERY.md) and preserve the 3D node design. Prioritize clear navigation between saved topics, the previous topic and the overview.
+Follow the [product priorities](./docs/PRODUCT_DISCOVERY.md) and preserve the 3D node design. Preserve free exploration alongside guided paths.
 
 ### v0.9.0 — External Knowledge Integration
 
@@ -2134,7 +2140,7 @@ The repository is the source of truth whenever this document differs from the cu
 
 The immediate development priority is:
 
-**Make saved topics, the previous topic and the overview easier to find.**
+**Define shared interface styles for navigation, search and topic panels.**
 
 Preserve the current 3D node appearance and selection history. Continue with implementation and engineering checks. Participant studies are outside the current plan.
 

@@ -37,8 +37,8 @@ watch(results, () => {
     dialog.value?.querySelector('[role=listbox]')?.scrollTo(0, 0);
 });
 
-function openSearch() {
-    savedOnly.value = false;
+function openSearch(onlySaved = false) {
+    savedOnly.value = onlySaved;
     query.value = '';
     category.value = '';
     active.value = 0;
@@ -106,27 +106,51 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
 </script>
 
 <template>
-    <button
-        class="absolute top-4 right-4 z-20 flex h-11 items-center gap-2 rounded-xl border border-cyan-200/25 bg-[#050f1ded] px-4 text-sm text-cyan-50 hover:border-cyan-200/60 sm:top-8 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 max-sm:landscape:left-4 max-sm:landscape:right-auto max-sm:landscape:top-auto max-sm:landscape:bottom-18"
-        aria-haspopup="dialog"
-        aria-keyshortcuts="/"
-        @click="openSearch"
-    >
-        <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            class="text-cyan-300"
-            aria-hidden="true"
+    <nav aria-label="Explore topics" class="topic-tools absolute z-20 flex gap-2 text-sm text-cyan-50">
+        <button
+            type="button"
+            class="flex h-11 items-center gap-2 rounded-xl border border-cyan-200/25 bg-[#050f1ded] px-3 hover:border-cyan-200/60"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="/"
+            @click="openSearch()"
         >
-            <circle cx="10" cy="10" r="7" />
-            <path d="M15 15l6 6" />
-        </svg>
-        Search <kbd aria-hidden="true" class="hidden rounded border border-white/20 px-2 text-xs sm:block">/</kbd>
-    </button>
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                class="text-cyan-300"
+                aria-hidden="true"
+            >
+                <circle cx="10" cy="10" r="7" />
+                <path d="M15 15l6 6" />
+            </svg>
+            Search <kbd aria-hidden="true" class="hidden rounded border border-white/20 px-2 text-xs sm:block">/</kbd>
+        </button>
+        <button
+            type="button"
+            aria-haspopup="dialog"
+            class="flex h-11 items-center gap-2 rounded-xl border border-cyan-200/25 bg-[#050f1ded] px-3 hover:border-cyan-200/60"
+            @click="openSearch(true)"
+        >
+            <svg
+                width="16"
+                height="18"
+                viewBox="0 0 16 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                class="text-cyan-300"
+                aria-hidden="true"
+            >
+                <path d="M2 2h12v14l-6-4-6 4z" />
+            </svg>
+            Saved
+        </button>
+        <slot />
+    </nav>
     <dialog
         ref="dialog"
         aria-label="Search topics"
@@ -204,7 +228,41 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
                     ? 'No saved topics yet. Open a topic and choose Save topic.'
                     : 'No matching topics. Try another name or category, or clear filters.'
             }}
-            <button type="button" class="mt-2 block text-cyan-200 underline" @click="openSearch">Clear filters</button>
+            <button type="button" class="mt-2 block text-cyan-200 underline" @click="openSearch()">
+                Clear filters
+            </button>
         </p>
     </dialog>
 </template>
+
+<style scoped>
+.topic-tools {
+    top: 2rem;
+    left: min(50%, calc(100vw - min(25rem, 39vw) - 14rem));
+    translate: -50% 0;
+}
+
+@media (max-width: 939px) and (orientation: portrait) {
+    .topic-tools {
+        top: 1rem;
+        left: auto;
+        right: 1rem;
+        translate: none;
+    }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+    .topic-tools {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 939px) and (orientation: landscape) {
+    .topic-tools {
+        inset: auto auto 5.5rem 1rem;
+        flex-wrap: wrap;
+        max-width: 53vw;
+        translate: none;
+    }
+}
+</style>

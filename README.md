@@ -35,9 +35,11 @@ The current graph uses predefined knowledge data. Search runs locally. External 
 
 ## What works today — v0.8.1
 
+Choose **Discover** to follow a short path through connected topics. **Next** opens the next stop. **Exit path** and **Finish** leave the current topic open. Selecting a topic outside the path ends guidance.
+
 Each topic includes a plain-language definition with an underlined key phrase, a concrete example and a **Quick check** question. Try answering before expanding it. Each related topic includes a short explanation of the connection.
 
-Choose **Save topic** in the panel. Use **Search → Saved** to return after reopening the site in the same browser. Press **Saved** in the panel to remove a bookmark. Clearing site data removes your bookmarks.
+Choose **Save topic** in the panel. Use **Saved** beside **Search** to return after reopening the site in the same browser. Use **Back to** in the panel to retrace a step or **Overview** to return to the whole graph. Press **Saved** in the panel to remove a bookmark. Clearing site data removes your bookmarks.
 
 Choose **Search** or press **/** to browse topics. Type part of a name and optionally filter by category. Use ↑ and ↓ to highlight a result and Enter to travel to it, or tap a result. Escape dismisses search while preserving the current topic. Backspace outside search returns to the previous topic.
 
@@ -104,6 +106,7 @@ synapse/
 │   ├── components/
 │   │   └── universe/
 │   │       ├── NavigationGuide.vue
+│   │       ├── DiscoveryMenu.vue
 │   │       ├── TopicSearch.vue
 │   │       ├── TopicPanel.vue
 │   │       └── UniverseCanvas.client.vue
@@ -302,7 +305,7 @@ SYNAPSE is an **independent project in active development**.
 
 **Current milestone:** v0.8.1 — Saved Topics.
 
-**Next priority:** Make saved topics, back navigation and the overview easier to find.
+**Next priority:** Define shared interface styles for navigation, search and topic panels.
 
 APIs, visual language, and architecture may evolve as new milestones are implemented.
 
